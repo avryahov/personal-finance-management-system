@@ -1,0 +1,27 @@
+:root {
+  // Typography
+  --font-family-base: sans-serif;
+
+  // Colors
+  --color-background: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-text-primary: #20242c;
+  --color-text-secondary: #687080;
+  --color-border: #e2e5e9;
+
+  // Layout
+  --sidebar-width: 260px;
+
+  // Spacing
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 24px;
+  --spacing-6: 32px;
+
+  // Radius
+  --radius-small: 4px;
+  --radius-medium: 8px;
+  --radius-large: 12px;
+}

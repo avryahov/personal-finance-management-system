@@ -1,0 +1,12 @@
+html,
+body {
+  background: var(--color-background);
+}
+
+body {
+  min-width: 320px;
+}
+
+#root {
+  min-height: 100vh;
+}
