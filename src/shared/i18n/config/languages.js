@@ -1,7 +1,7 @@
 /**
- * Supported interface languages.
+ * Поддерживаемые языки интерфейса.
  *
- * Language identifiers are intentionally separated from Intl locales.
+ * Идентификаторы языков намеренно отделены от локалей Intl.
  */
 export const SUPPORTED_LANGUAGES = Object.freeze(["ru", "en"]);
 
@@ -15,10 +15,10 @@ export const LANGUAGE_TO_LOCALE = Object.freeze({
 });
 
 /**
- * Checks whether a language identifier is supported.
+ * Проверяет, поддерживается ли идентификатор языка.
  *
- * @param {string} language - Language identifier.
- * @returns {boolean} True when supported.
+ * @param {string} language - Идентификатор языка.
+ * @returns {boolean} true, если язык поддерживается.
  *
  * @example
  * isSupportedLanguage("ru"); // true
@@ -28,10 +28,10 @@ export function isSupportedLanguage(language) {
 }
 
 /**
- * Normalizes a regional language identifier.
+ * Нормализует региональный идентификатор языка.
  *
- * @param {string} language - Browser language identifier.
- * @returns {string|null} Normalized language or null.
+ * @param {string} language - Идентификатор языка браузера.
+ * @returns {string|null} Нормализованный язык или null.
  *
  * @example
  * normalizeLanguageCode("ru-RU"); // "ru"

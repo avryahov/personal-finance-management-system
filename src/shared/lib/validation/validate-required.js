@@ -1,11 +1,12 @@
 /**
- * Checks whether a value contains a meaningful required input.
+ * Проверяет, содержит ли значение осмысленный ввод для обязательного поля.
  *
- * Nullish values, empty strings, whitespace-only strings and empty arrays
- * are considered absent. Other values, including 0 and false, are present.
+ * Nullish-значения, пустые строки, строки только из пробельных символов
+ * и пустые массивы считаются отсутствующими. Остальные значения,
+ * включая 0 и false, считаются присутствующими.
  *
- * @param {*} value - Value to validate.
- * @returns {boolean} Whether the value satisfies the required constraint.
+ * @param {*} value - Проверяемое значение.
+ * @returns {boolean} Признак соответствия требованию обязательности.
  */
 export function validateRequired(value) {
   if (value === null || value === undefined) {

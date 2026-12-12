@@ -1,16 +1,17 @@
 import { getRegionalLocale } from "./../../config/formatting-preferences.js";
 
 /**
- * Formats a number using the user's regional locale.
+ * Форматирует число с учётом региональной локали пользователя.
  *
- * The regional locale is independent of the application interface language.
- * Formatting options follow the Intl.NumberFormat API.
+ * Региональная локаль не зависит от языка интерфейса приложения.
+ * Параметры форматирования соответствуют API Intl.NumberFormat.
  *
- * @param {number} value - Finite numeric value to format.
- * @param {Intl.NumberFormatOptions} [options] - Number formatting options.
- * @returns {string} Localized number.
- * @throws {TypeError} If value is not a number or options are invalid.
- * @throws {RangeError} If value is not finite or formatting options are invalid.
+ * @param {number} value - Конечное числовое значение для форматирования.
+ * @param {Intl.NumberFormatOptions} [options] - Параметры форматирования числа.
+ * @returns {string} Локализованное число.
+ * @throws {TypeError} Если value не является числом или параметры некорректны.
+ * @throws {RangeError} Если value не является конечным значением
+ * или параметры форматирования некорректны.
  *
  * @example
  * // With regional locale "en-US":

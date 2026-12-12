@@ -5,7 +5,7 @@ export function App() {
   return (
     <ErrorBoundary>
       <AppProviders>
-        {/* Router will be connected after Pages implementation. */}
+        {/* Роутер будет подключён после реализации слоя Pages. */}
       </AppProviders>
     </ErrorBoundary>
   );

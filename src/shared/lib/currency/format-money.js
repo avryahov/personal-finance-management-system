@@ -2,31 +2,32 @@ import { getRegionalLocale } from "./../../config/formatting-preferences.js";
 import { getCurrencyFractionDigits } from "./get-currency-fraction-digits.js";
 
 /**
- * Formats an exact monetary amount represented in minor currency units.
+ * Форматирует точную денежную сумму, представленную
+ * в минимальных единицах валюты.
  *
- * The input is a string containing an integer number of minor units.
- * BigInt is used for all monetary arithmetic. No conversion of the monetary
- * value to Number is performed.
+ * Входное значение — строка с целым числом минимальных единиц.
+ * Для всей денежной арифметики используется BigInt. Перевод денежного
+ * значения в Number не выполняется.
  *
- * The currency is supplied explicitly by the caller. Business validation
- * of currency membership belongs to the corresponding entity.
+ * Валюта передаётся вызывающей стороной явно. Бизнес-проверка
+ * допустимости валюты относится к соответствующей сущности.
  *
- * @param {string} amountMinorUnits - Integer amount in minor currency units.
- * @param {string} currency - Currency code.
- * @returns {string} Localized monetary amount.
- * @throws {TypeError} If amountMinorUnits or currency has an invalid type.
- * @throws {RangeError} If the amount or currency is invalid.
+ * @param {string} amountMinorUnits - Целая сумма в минимальных единицах валюты.
+ * @param {string} currency - Код валюты.
+ * @returns {string} Локализованная денежная сумма.
+ * @throws {TypeError} Если amountMinorUnits или currency имеют некорректный тип.
+ * @throws {RangeError} Если сумма или валюта некорректны.
  *
  * @example
- * // With regional locale "en-US":
+ * // При региональной локали "en-US":
  * formatMoney('12345', 'USD'); // "$123.45"
  *
  * @example
- * // With regional locale "en-US":
+ * // При региональной локали "en-US":
  * formatMoney('-1', 'USD'); // "-$0.01"
  *
  * @example
- * // Large values retain integer precision:
+ * // Большие значения сохраняют целочисленную точность:
  * formatMoney('123456789012345678901', 'USD');
  */
 export function formatMoney(amountMinorUnits, currency) {
@@ -62,8 +63,8 @@ export function formatMoney(amountMinorUnits, currency) {
     maximumFractionDigits: fractionDigits,
   });
 
-  // Use a signed template to preserve the locale's negative currency pattern,
-  // including negative amounts smaller than one major currency unit.
+  // Используем шаблон со знаком, чтобы сохранить отрицательный денежный
+  // формат локали, включая суммы меньше одной основной единицы валюты.
   const templateParts = currencyFormatter.formatToParts(isNegative ? -1n : 1n);
 
   const integerFormatter = new Intl.NumberFormat(locale, {

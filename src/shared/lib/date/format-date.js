@@ -1,23 +1,23 @@
 import { getRegionalLocale } from "./../../config/formatting-preferences.js";
 
 /**
- * Formats a calendar date without applying the user's time zone.
+ * Форматирует календарную дату без применения часового пояса пользователя.
  *
- * The input must be an ISO calendar date in YYYY-MM-DD format.
- * The date is interpreted as a calendar value, not as a timestamp.
+ * Входное значение должно быть календарной датой ISO в формате YYYY-MM-DD.
+ * Дата интерпретируется как календарное значение, а не как отметка времени.
  *
- * @param {string} date - Calendar date in YYYY-MM-DD format.
- * @param {Intl.DateTimeFormatOptions} [options] - Intl date formatting options.
- * @returns {string} Localized calendar date.
- * @throws {TypeError} If date is not a string or has an invalid format.
- * @throws {RangeError} If the calendar date or formatting options are invalid.
+ * @param {string} date - Календарная дата в формате YYYY-MM-DD.
+ * @param {Intl.DateTimeFormatOptions} [options] - Параметры форматирования даты Intl.
+ * @returns {string} Локализованная календарная дата.
+ * @throws {TypeError} Если date не является строкой или имеет некорректный формат.
+ * @throws {RangeError} Если календарная дата или параметры форматирования некорректны.
  *
  * @example
- * formatDate("2026-12-11"); // "Dec 11, 2026" with locale "en-US".
+ * formatDate("2026-12-11"); // "Dec 11, 2026" при локали "en-US".
  *
  * @example
  * formatDate("2026-12-11", { month: "long" });
- * // "December 11, 2026" with locale "en-US".
+ * // "December 11, 2026" при локали "en-US".
  */
 export function formatDate(date, options = {}) {
   if (typeof date !== "string") {

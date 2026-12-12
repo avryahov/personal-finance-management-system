@@ -4,10 +4,10 @@ import {
 } from "./../../config/formatting-preferences.js";
 
 /**
- * Checks whether an ISO date portion represents a valid calendar date.
+ * Проверяет, является ли часть даты ISO корректной календарной датой.
  *
- * @param {string} date - Date portion in YYYY-MM-DD format.
- * @returns {boolean} Whether the calendar date is valid.
+ * @param {string} date - Часть даты в формате YYYY-MM-DD.
+ * @returns {boolean} Признак корректной календарной даты.
  */
 function isValidCalendarDate(date) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
@@ -30,13 +30,15 @@ function isValidCalendarDate(date) {
 }
 
 /**
- * Converts a supported date-time input into a valid Date instance.
+ * Преобразует поддерживаемое входное значение даты и времени
+ * в корректный экземпляр Date.
  *
- * @param {Date|number|string} value - Date instance, Unix timestamp in milliseconds,
- * or ISO 8601 date-time string with an explicit time zone.
- * @returns {Date} Valid Date instance.
- * @throws {TypeError} If the input type or string format is invalid.
- * @throws {RangeError} If the supplied date-time is invalid.
+ * @param {Date|number|string} value - Экземпляр Date, отметка времени Unix
+ * в миллисекундах или строка даты и времени ISO 8601
+ * с явно указанным часовым поясом.
+ * @returns {Date} Корректный экземпляр Date.
+ * @throws {TypeError} Если тип входного значения или формат строки некорректны.
+ * @throws {RangeError} Если переданные дата и время некорректны.
  */
 function normalizeDateTime(value) {
   if (value instanceof Date) {
@@ -88,24 +90,27 @@ function normalizeDateTime(value) {
 }
 
 /**
- * Formats a date-time value in the user's selected time zone.
+ * Форматирует значение даты и времени в выбранном пользователем часовом поясе.
  *
- * String inputs must use ISO 8601 and include an explicit time zone.
- * Numeric inputs are Unix timestamps in milliseconds.
+ * Строковые значения должны соответствовать ISO 8601
+ * и содержать явный часовой пояс.
+ * Числовые значения — это отметки времени Unix в миллисекундах.
  *
- * @param {Date|number|string} dateTime - Date-time value.
- * @param {Intl.DateTimeFormatOptions} [options] - Intl date and time formatting options.
- * @returns {string} Localized date and time.
- * @throws {TypeError} If the input type or string format is invalid.
- * @throws {RangeError} If the date-time, locale, time zone, or formatting options are invalid.
+ * @param {Date|number|string} dateTime - Значение даты и времени.
+ * @param {Intl.DateTimeFormatOptions} [options] - Параметры форматирования
+ * даты и времени Intl.
+ * @returns {string} Локализованные дата и время.
+ * @throws {TypeError} Если тип входного значения или формат строки некорректны.
+ * @throws {RangeError} Если дата и время, локаль, часовой пояс
+ * или параметры форматирования некорректны.
  *
  * @example
- * // With locale "en-US" and time zone "UTC":
+ * // При локали "en-US" и часовом поясе "UTC":
  * formatDateTime("2026-12-11T21:30:00Z");
  * // "Dec 11, 2026, 9:30 PM".
  *
  * @example
- * // With locale "en-US" and time zone "Europe/Amsterdam":
+ * // При локали "en-US" и часовом поясе "Europe/Amsterdam":
  * formatDateTime("2026-12-11T21:30:00Z");
  * // "Dec 11, 2026, 10:30 PM".
  */

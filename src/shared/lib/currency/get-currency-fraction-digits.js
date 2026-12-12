@@ -1,16 +1,16 @@
 /**
- * Returns the number of fraction digits used by a currency.
+ * Возвращает число знаков дробной части, принятое для валюты.
  *
- * The result is provided by Intl and depends on the currency code,
- * not on the active application language or regional locale.
+ * Результат определяется Intl и зависит от кода валюты,
+ * а не от активного языка приложения или региональной локали.
  *
- * This function does not validate currency membership in the application's
- * business currency catalog.
+ * Функция не проверяет допустимость валюты
+ * в бизнес-каталоге валют приложения.
  *
- * @param {string} currency - Currency code.
- * @returns {number} Number of fraction digits.
- * @throws {TypeError} If currency is not a non-empty string.
- * @throws {RangeError} If currency cannot be used by Intl.
+ * @param {string} currency - Код валюты.
+ * @returns {number} Число знаков дробной части.
+ * @throws {TypeError} Если currency не является непустой строкой.
+ * @throws {RangeError} Если валюта не может использоваться в Intl.
  *
  * @example
  * getCurrencyFractionDigits('USD'); // 2

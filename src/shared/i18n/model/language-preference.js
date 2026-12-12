@@ -6,13 +6,13 @@ import {
 } from "../config/languages.js";
 
 /**
- * Resolves the initial application language.
+ * Определяет начальный язык приложения.
  *
- * @param {Object} options - Language detection options.
- * @param {string|null} options.storedLanguage - Saved language.
- * @param {string[]} options.browserLanguages - Browser preferences.
- * @param {string|null} options.browserLanguage - Primary browser language.
- * @returns {string} Supported application language.
+ * @param {Object} options - Параметры определения языка.
+ * @param {string|null} options.storedLanguage - Сохранённый язык.
+ * @param {string[]} options.browserLanguages - Языковые предпочтения браузера.
+ * @param {string|null} options.browserLanguage - Основной язык браузера.
+ * @returns {string} Поддерживаемый язык приложения.
  *
  * @example
  * resolveInitialLanguage({
@@ -50,9 +50,9 @@ export function resolveInitialLanguage({
 }
 
 /**
- * Detects the initial language from browser storage and preferences.
+ * Определяет начальный язык по хранилищу браузера и языковым предпочтениям.
  *
- * @returns {string} Initial application language.
+ * @returns {string} Начальный язык приложения.
  */
 export function getInitialLanguage() {
   let storedLanguage = null;
@@ -81,10 +81,10 @@ export function getInitialLanguage() {
 }
 
 /**
- * Saves an explicit user language selection.
+ * Сохраняет явно выбранный пользователем язык.
  *
- * @param {string} language - Supported language.
- * @returns {boolean} Whether the preference was saved.
+ * @param {string} language - Поддерживаемый язык.
+ * @returns {boolean} Признак сохранения настройки.
  */
 export function saveLanguagePreference(language) {
   if (!SUPPORTED_LANGUAGES.includes(language)) {

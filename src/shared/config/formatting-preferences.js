@@ -2,12 +2,12 @@ const REGIONAL_LOCALE_STORAGE_KEY = "pfms.regionalLocale";
 const TIME_ZONE_STORAGE_KEY = "pfms.timeZone";
 
 /**
- * Validates and canonicalizes an Intl locale identifier.
+ * Проверяет и приводит идентификатор локали Intl к каноническому виду.
  *
- * @param {string} locale - Locale identifier.
- * @returns {string} Canonical locale identifier.
- * @throws {TypeError} If locale is not a string.
- * @throws {RangeError} If locale is invalid.
+ * @param {string} locale - Идентификатор локали.
+ * @returns {string} Канонический идентификатор локали.
+ * @throws {TypeError} Если locale не является строкой.
+ * @throws {RangeError} Если локаль некорректна.
  */
 function normalizeLocale(locale) {
   if (typeof locale !== "string" || !locale.trim()) {
@@ -22,12 +22,12 @@ function normalizeLocale(locale) {
 }
 
 /**
- * Validates and canonicalizes an IANA time zone identifier.
+ * Проверяет и приводит идентификатор часового пояса IANA к каноническому виду.
  *
- * @param {string} timeZone - Time zone identifier.
- * @returns {string} Canonical time zone identifier.
- * @throws {TypeError} If timeZone is not a string.
- * @throws {RangeError} If timeZone is invalid.
+ * @param {string} timeZone - Идентификатор часового пояса.
+ * @returns {string} Канонический идентификатор часового пояса.
+ * @throws {TypeError} Если timeZone не является строкой.
+ * @throws {RangeError} Если часовой пояс некорректен.
  */
 function normalizeTimeZone(timeZone) {
   if (typeof timeZone !== "string" || !timeZone.trim()) {
@@ -44,12 +44,12 @@ function normalizeTimeZone(timeZone) {
 }
 
 /**
- * Reads a preference from browser storage.
+ * Читает настройку из хранилища браузера.
  *
- * An unavailable browser storage is treated as an absent preference.
+ * Недоступное хранилище браузера трактуется как отсутствие настройки.
  *
- * @param {string} key - Storage key.
- * @returns {string|null} Stored value or null.
+ * @param {string} key - Ключ хранилища.
+ * @returns {string|null} Сохранённое значение или null.
  */
 function readPreference(key) {
   if (typeof window === "undefined") {
@@ -64,11 +64,11 @@ function readPreference(key) {
 }
 
 /**
- * Saves a preference in browser storage.
+ * Сохраняет настройку в хранилище браузера.
  *
- * @param {string} key - Storage key.
- * @param {string} value - Validated preference value.
- * @returns {boolean} Whether the value was saved.
+ * @param {string} key - Ключ хранилища.
+ * @param {string} value - Проверенное значение настройки.
+ * @returns {boolean} Признак успешного сохранения значения.
  */
 function savePreference(key, value) {
   if (typeof window === "undefined") {
@@ -84,18 +84,18 @@ function savePreference(key, value) {
 }
 
 /**
- * Returns the browser's system regional locale.
+ * Возвращает системную региональную локаль браузера.
  *
- * @returns {string} Canonical system locale.
+ * @returns {string} Каноническая системная локаль.
  */
 function getSystemRegionalLocale() {
   return normalizeLocale(new Intl.DateTimeFormat().resolvedOptions().locale);
 }
 
 /**
- * Returns the browser's system time zone.
+ * Возвращает системный часовой пояс браузера.
  *
- * @returns {string} Canonical system time zone.
+ * @returns {string} Канонический системный часовой пояс.
  */
 function getSystemTimeZone() {
   const timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -108,17 +108,18 @@ function getSystemTimeZone() {
 }
 
 /**
- * Returns the user's regional locale preference.
+ * Возвращает региональную локаль, выбранную пользователем.
  *
- * Uses the explicitly saved preference first and the system locale otherwise.
- * An invalid saved value is not silently replaced.
+ * Сначала используется явно сохранённая настройка,
+ * иначе — системная локаль.
+ * Некорректное сохранённое значение не заменяется молча.
  *
- * @returns {string} Regional locale.
- * @throws {RangeError} If the saved locale is invalid.
+ * @returns {string} Региональная локаль.
+ * @throws {RangeError} Если сохранённая локаль некорректна.
  *
  * @example
  * getRegionalLocale();
- * // "en-GB" when explicitly selected, otherwise the system locale.
+ * // "en-GB", если локаль выбрана явно, иначе системная локаль.
  */
 export function getRegionalLocale() {
   const storedLocale = readPreference(REGIONAL_LOCALE_STORAGE_KEY);
@@ -131,16 +132,16 @@ export function getRegionalLocale() {
 }
 
 /**
- * Saves the user's regional locale preference.
+ * Сохраняет региональную локаль, выбранную пользователем.
  *
- * @param {string} locale - Locale identifier.
- * @returns {boolean} Whether the preference was saved.
- * @throws {TypeError} If locale is not a non-empty string.
- * @throws {RangeError} If locale is invalid.
+ * @param {string} locale - Идентификатор локали.
+ * @returns {boolean} Признак сохранения настройки.
+ * @throws {TypeError} Если locale не является непустой строкой.
+ * @throws {RangeError} Если локаль некорректна.
  *
  * @example
  * setRegionalLocale('en-GB');
- * // true when browser storage is available.
+ * // true, если хранилище браузера доступно.
  */
 export function setRegionalLocale(locale) {
   const normalizedLocale = normalizeLocale(locale);
@@ -149,17 +150,18 @@ export function setRegionalLocale(locale) {
 }
 
 /**
- * Returns the user's time zone preference.
+ * Возвращает часовой пояс, выбранный пользователем.
  *
- * Uses the explicitly saved preference first and the system time zone otherwise.
- * An invalid saved value is not silently replaced.
+ * Сначала используется явно сохранённая настройка,
+ * иначе — системный часовой пояс.
+ * Некорректное сохранённое значение не заменяется молча.
  *
- * @returns {string} IANA time zone identifier.
- * @throws {RangeError} If the saved time zone is invalid.
+ * @returns {string} Идентификатор часового пояса IANA.
+ * @throws {RangeError} Если сохранённый часовой пояс некорректен.
  *
  * @example
  * getTimeZone();
- * // "Europe/Amsterdam" when explicitly selected.
+ * // "Europe/Amsterdam", если часовой пояс выбран явно.
  */
 export function getTimeZone() {
   const storedTimeZone = readPreference(TIME_ZONE_STORAGE_KEY);
@@ -172,16 +174,16 @@ export function getTimeZone() {
 }
 
 /**
- * Saves the user's time zone preference.
+ * Сохраняет часовой пояс, выбранный пользователем.
  *
- * @param {string} timeZone - IANA time zone identifier.
- * @returns {boolean} Whether the preference was saved.
- * @throws {TypeError} If timeZone is not a non-empty string.
- * @throws {RangeError} If timeZone is invalid.
+ * @param {string} timeZone - Идентификатор часового пояса IANA.
+ * @returns {boolean} Признак сохранения настройки.
+ * @throws {TypeError} Если timeZone не является непустой строкой.
+ * @throws {RangeError} Если часовой пояс некорректен.
  *
  * @example
  * setTimeZone('Europe/Amsterdam');
- * // true when browser storage is available.
+ * // true, если хранилище браузера доступно.
  */
 export function setTimeZone(timeZone) {
   const normalizedTimeZone = normalizeTimeZone(timeZone);

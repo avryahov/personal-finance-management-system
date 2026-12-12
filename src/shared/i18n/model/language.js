@@ -7,11 +7,11 @@ import { i18n } from "../config/i18n-config.js";
 import { saveLanguagePreference } from "./language-preference.js";
 
 /**
- * Changes the application language and persists the selection.
+ * Меняет язык приложения и сохраняет выбор.
  *
- * @param {string} language - Supported language: "ru" or "en".
- * @returns {Promise<string>} Selected language.
- * @throws {RangeError} When the language is unsupported.
+ * @param {string} language - Поддерживаемый язык: "ru" или "en".
+ * @returns {Promise<string>} Выбранный язык.
+ * @throws {RangeError} Если язык не поддерживается.
  */
 export async function changeAppLanguage(language) {
   if (!isSupportedLanguage(language)) {
@@ -25,9 +25,9 @@ export async function changeAppLanguage(language) {
 }
 
 /**
- * Returns the active application language.
+ * Возвращает активный язык приложения.
  *
- * @returns {string} Active language identifier.
+ * @returns {string} Идентификатор активного языка.
  */
 export function getCurrentLanguage() {
   const currentLanguage = i18n.resolvedLanguage || i18n.language;
@@ -40,9 +40,9 @@ export function getCurrentLanguage() {
 }
 
 /**
- * Returns the Intl locale associated with the active language.
+ * Возвращает локаль Intl, связанную с активным языком.
  *
- * @returns {string} Active Intl locale.
+ * @returns {string} Активная локаль Intl.
  */
 export function getCurrentLocale() {
   const currentLanguage = getCurrentLanguage();
