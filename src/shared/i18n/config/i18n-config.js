@@ -6,6 +6,11 @@ import ruCommon from "../locales/ru/common.json";
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "./languages.js";
 import { getInitialLanguage } from "../model/language-preference.js";
 
+/**
+ * Ресурсы переводов по кодам поддерживаемых языков.
+ *
+ * @type {Object<string, { common: Object<string, unknown> }>}
+ */
 const resources = {
   ru: {
     common: ruCommon,

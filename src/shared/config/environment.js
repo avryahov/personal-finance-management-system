@@ -18,6 +18,18 @@ if (!["http:", "https:"].includes(parsedApiUrl.protocol)) {
   throw new Error("VITE_API_BASE_URL must use HTTP or HTTPS protocol.");
 }
 
+/**
+ * Параметры окружения приложения.
+ *
+ * Значения вычисляются при сборке из переменных окружения Vite.
+ *
+ * @type {{
+ *   mode: string,
+ *   isDevelopment: boolean,
+ *   isProduction: boolean,
+ *   apiBaseUrl: string,
+ * }}
+ */
 export const environment = Object.freeze({
   mode: import.meta.env.MODE,
   isDevelopment: import.meta.env.DEV,

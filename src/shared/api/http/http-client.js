@@ -11,4 +11,11 @@ axiosInstance.interceptors.response.use(
   (error) => Promise.reject(normalizeApiError(error)),
 );
 
+/**
+ * HTTP-клиент Axios с нормализацией ошибок.
+ *
+ * Ошибки ответа преобразуются в `ApiError` через `normalizeApiError`.
+ *
+ * @type {import("axios").AxiosInstance}
+ */
 export const httpClient = axiosInstance;
