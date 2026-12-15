@@ -17,7 +17,12 @@ export function RegistrationPage() {
   return (
     <main className={styles.page}>
       <section className={styles.card}>
-        <p className={styles.brand}>{t('app.name')}</p>
+        <div className={styles.brand}>
+          <span className={styles.brandMark}>
+            <img src="/brand/wallet.svg" alt="" aria-hidden="true" />
+          </span>
+          <p className={styles.brandName}>{t('app.name')}</p>
+        </div>
 
         <RegistrationForm onSubmit={handleSubmit} onLogin={() => navigate(ROUTE_PATHS.LOGIN)} />
       </section>
