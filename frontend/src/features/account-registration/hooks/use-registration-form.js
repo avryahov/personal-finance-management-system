@@ -29,7 +29,7 @@ export function useRegistrationForm({ onSubmit, onLogin } = {}) {
       : step === 2
         ? isValidPin(values.pin)
         : step === 3
-          ? validatePinConfirmation(values.pin, values.confirmPin) === null
+          ? isValidPin(values.confirmPin)
           : false;
 
   // При наборе не валидируем промежуточное значение.

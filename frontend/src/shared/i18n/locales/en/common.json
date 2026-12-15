@@ -46,7 +46,8 @@
       "passwordRequired": "Enter your password.",
       "passwordFormat": "Password must contain at least 8 characters, including a letter and a digit.",
       "confirmPasswordRequired": "Repeat your password.",
-      "passwordMismatch": "Passwords do not match."
+      "passwordMismatch": "Passwords do not match.",
+      "pinMismatch": "The PIN does not match. Please try again."
     },
     "submitError": "Failed to submit the data. Please try again.",
     "submitting": "Submitting...",

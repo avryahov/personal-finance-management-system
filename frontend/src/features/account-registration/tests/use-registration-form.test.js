@@ -100,6 +100,13 @@ describe('useRegistrationForm', () => {
     fillAccount(result);
     await completeAccountStep(result);
     await completePinStep(result);
+
+    act(() => {
+      result.current.updatePin('confirmPin', '0124');
+    });
+
+    expect(result.current.canContinue).toBe(true);
+
     await completePinConfirmation(result, '0124');
 
     expect(result.current.step).toBe(3);
