@@ -1,13 +1,5 @@
 import { validateRequired } from '../../../shared/lib';
 
-/**
- * Предварительные ограничения формата регистрационных данных.
- *
- * Эти ограничения сохранены из текущей реализации.
- * Они требуют отдельного подтверждения как продуктовые правила.
- *
- * @type {Object<string, RegExp>}
- */
 const REGISTRATION_PATTERNS = Object.freeze({
   login: /^[a-zA-Z0-9._-]{3,24}$/,
   email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
@@ -15,24 +7,23 @@ const REGISTRATION_PATTERNS = Object.freeze({
 });
 
 /**
- * Проверяет регистрационные данные пользователя.
+ * Проверяет регистрационные данные до перехода к созданию PIN.
  *
- * Функция не формирует пользовательские сообщения.
- * Она возвращает ключи переводов, которые отображает UI.
+ * Login и Email нормализуются удалением крайних пробелов.
+ * Password и Confirm Password сохраняют исходное значение.
  *
- * @param {Object} values - Значения регистрационной формы.
- * @param {string} values.login - Логин пользователя.
- * @param {string} values.email - Электронная почта.
- * @param {string} values.password - Пароль.
- * @param {string} values.confirmPassword - Подтверждение пароля.
- * @returns {Object<string, string>} Ключи ошибок по полям.
+ * @param {Object} [values={}] - Введённые регистрационные данные.
+ * @returns {Object} Объект ошибок, индексированный именами полей.
  */
 export function validateRegistration(values = {}) {
   const errors = {};
 
   const login = typeof values.login === 'string' ? values.login.trim() : '';
+
   const email = typeof values.email === 'string' ? values.email.trim() : '';
+
   const password = typeof values.password === 'string' ? values.password : '';
+
   const confirmPassword = typeof values.confirmPassword === 'string' ? values.confirmPassword : '';
 
   if (!validateRequired(login)) {

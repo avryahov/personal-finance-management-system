@@ -50,6 +50,23 @@
     "submitError": "Failed to submit the data. Please try again.",
     "submitting": "Submitting...",
     "alreadyHaveAccount": "Already have an account?",
-    "loginLink": "Sign in"
+    "loginLink": "Sign in",
+    "stepLabel": "Step {{current}} of {{total}}",
+    "pinHint": "Use four digits.",
+    "confirmPinHint": "Repeat the PIN you created in the previous step.",
+    "steps": {
+      "accountDetails": {
+        "title": "Create account",
+        "description": "Enter your registration details."
+      },
+      "createPin": {
+        "title": "Create PIN",
+        "description": "Choose a four-digit PIN for account access."
+      },
+      "confirmPin": {
+        "title": "Confirm PIN",
+        "description": "Repeat the PIN you created in the previous step."
+      }
+    }
   }
 }

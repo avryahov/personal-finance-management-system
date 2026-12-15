@@ -50,6 +50,23 @@
     "submitError": "Не удалось отправить данные. Попробуйте ещё раз.",
     "submitting": "Отправка...",
     "alreadyHaveAccount": "Уже есть аккаунт?",
-    "loginLink": "Войти"
+    "loginLink": "Войти",
+    "stepLabel": "Этап {{current}} из {{total}}",
+    "pinHint": "Используйте четыре цифры.",
+    "confirmPinHint": "Повторите PIN-код, созданный на предыдущем этапе.",
+    "steps": {
+      "accountDetails": {
+        "title": "Создание аккаунта",
+        "description": "Заполните данные для регистрации."
+      },
+      "createPin": {
+        "title": "Создание PIN",
+        "description": "Придумайте четырёхзначный PIN-код для входа в аккаунт."
+      },
+      "confirmPin": {
+        "title": "Подтверждение PIN",
+        "description": "Повторите PIN-код, который вы создали ранее."
+      }
+    }
   }
 }

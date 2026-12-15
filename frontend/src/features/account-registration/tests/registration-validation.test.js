@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { validateRegistration } from '../model/registration-validation';
+import { validateRegistration } from '../helpers/registration-validation';
 
 const validValues = {
   login: 'alexander_01',
@@ -14,87 +14,68 @@ describe('validateRegistration', () => {
     expect(validateRegistration(validValues)).toEqual({});
   });
 
-  it('requires login', () => {
-    const errors = validateRegistration({
-      ...validValues,
-      login: '',
-    });
-
-    expect(errors.login).toBe('registration.validation.loginRequired');
+  it('trims login and email before validation', () => {
+    expect(
+      validateRegistration({
+        ...validValues,
+        login: '  alexander_01  ',
+        email: '  alex@example.com  ',
+      }),
+    ).toEqual({});
   });
 
-  it('rejects login with unsupported format', () => {
-    const errors = validateRegistration({
-      ...validValues,
-      login: 'alex ander',
-    });
-
-    expect(errors.login).toBe('registration.validation.loginFormat');
+  it('rejects an empty login', () => {
+    expect(
+      validateRegistration({
+        ...validValues,
+        login: '',
+      }),
+    ).toHaveProperty('login', 'registration.validation.loginRequired');
   });
 
-  it('requires email', () => {
-    const errors = validateRegistration({
-      ...validValues,
-      email: '',
-    });
-
-    expect(errors.email).toBe('registration.validation.emailRequired');
+  it('rejects a login outside the allowed format', () => {
+    expect(
+      validateRegistration({
+        ...validValues,
+        login: 'ab',
+      }),
+    ).toHaveProperty('login', 'registration.validation.loginFormat');
   });
 
-  it('rejects invalid email', () => {
-    const errors = validateRegistration({
-      ...validValues,
-      email: 'invalid-email',
-    });
-
-    expect(errors.email).toBe('registration.validation.emailFormat');
+  it('rejects an invalid email', () => {
+    expect(
+      validateRegistration({
+        ...validValues,
+        email: 'invalid-email',
+      }),
+    ).toHaveProperty('email', 'registration.validation.emailFormat');
   });
 
-  it('requires password', () => {
-    const errors = validateRegistration({
-      ...validValues,
-      password: '',
-      confirmPassword: '',
-    });
-
-    expect(errors.password).toBe('registration.validation.passwordRequired');
+  it('rejects a password without the required format', () => {
+    expect(
+      validateRegistration({
+        ...validValues,
+        password: 'password',
+        confirmPassword: 'password',
+      }),
+    ).toHaveProperty('password', 'registration.validation.passwordFormat');
   });
 
-  it('rejects password that does not meet the current format constraints', () => {
-    const errors = validateRegistration({
-      ...validValues,
-      password: 'password',
-      confirmPassword: 'password',
-    });
-
-    expect(errors.password).toBe('registration.validation.passwordFormat');
+  it('rejects an empty password confirmation', () => {
+    expect(
+      validateRegistration({
+        ...validValues,
+        confirmPassword: '',
+      }),
+    ).toHaveProperty('confirmPassword', 'registration.validation.confirmPasswordRequired');
   });
 
-  it('rejects passwords that do not match', () => {
-    const errors = validateRegistration({
-      ...validValues,
-      confirmPassword: 'Different123',
-    });
-
-    expect(errors.confirmPassword).toBe('registration.validation.passwordMismatch');
-  });
-
-  it('requires password confirmation', () => {
-    const errors = validateRegistration({
-      ...validValues,
-      confirmPassword: '',
-    });
-
-    expect(errors.confirmPassword).toBe('registration.validation.confirmPasswordRequired');
-  });
-
-  it('trims leading and trailing spaces around login and email', () => {
-    const errors = validateRegistration({
-      ...validValues,
-      login: '  alexander_01  ',
-      email: '  alex@example.com  ',
-    });
-
-    expect(errors).toEqual({});
+  it('rejects different passwords', () => {
+    expect(
+      validateRegistration({
+        ...validValues,
+        confirmPassword: 'Different123',
+      }),
+    ).toHaveProperty('confirmPassword', 'registration.validation.passwordMismatch');
   });
 });

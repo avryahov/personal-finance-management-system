@@ -1,1 +1,2 @@
-export { AccountRegistrationForm } from './ui/AccountRegistrationForm.jsx';
+export { RegistrationForm } from './ui/registration-form';
+export { RegistrationForm as AccountRegistrationForm } from './ui/registration-form';

@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 
-import { queryClient } from '../model/query-client';
+import { queryClient } from '../hooks/query-client';
 
 /**
  * Предоставляет дочернему дереву клиент запросов TanStack Query.
