@@ -4,54 +4,51 @@ import { useInterfacePreferences } from '../../hooks/use-interface-preferences.j
 
 import styles from './app-controls.module.scss';
 
-/**
- * Панель пользовательских настроек интерфейса.
- *
- * Предоставляет переключение темы и языка.
- *
- * @returns {JSX.Element}
- */
 export function AppControls() {
   const { t } = useTranslation();
 
   const { theme, language, toggleTheme, changeLanguage } = useInterfacePreferences();
 
   const nextTheme = theme === 'light' ? 'dark' : 'light';
+  const nextLanguage = language === 'ru' ? 'en' : 'ru';
 
   return (
     <aside className={styles.controls} aria-label={t('interfacePreferences.title')}>
-      <div className={styles.group}>
-        <span className={styles.label}>{t('interfacePreferences.theme')}</span>
+      <button
+        type="button"
+        role="switch"
+        className={`${styles.themeSwitch} ${theme === 'dark' ? styles.themeSwitchDark : ''}`}
+        onClick={toggleTheme}
+        aria-checked={theme === 'dark'}
+        aria-label={t(`interfacePreferences.switchTo.${nextTheme}`)}
+        title={t(`interfacePreferences.switchTo.${nextTheme}`)}
+      >
+        <span className={styles.themeThumb} aria-hidden="true" />
 
-        <button
-          type="button"
-          className={styles.button}
-          onClick={toggleTheme}
-          aria-label={t(`interfacePreferences.switchTo.${nextTheme}`)}
-          aria-pressed={theme === 'dark'}
+        <span
+          className={`${styles.themeIcon} ${theme === 'light' ? styles.themeIconActive : ''}`}
+          aria-hidden="true"
         >
-          {theme === 'dark'
-            ? t('interfacePreferences.darkTheme')
-            : t('interfacePreferences.lightTheme')}
-        </button>
-      </div>
+          <i className="fa-solid fa-sun" />
+        </span>
 
-      <div className={styles.group}>
-        <label className={styles.label} htmlFor="interface-language">
-          {t('interfacePreferences.language')}
-        </label>
-
-        <select
-          id="interface-language"
-          className={styles.select}
-          value={language}
-          onChange={(event) => changeLanguage(event.target.value)}
-          aria-label={t('interfacePreferences.language')}
+        <span
+          className={`${styles.themeIcon} ${theme === 'dark' ? styles.themeIconActive : ''}`}
+          aria-hidden="true"
         >
-          <option value="ru">{t('language.ru')}</option>
-          <option value="en">{t('language.en')}</option>
-        </select>
-      </div>
+          <i className="fa-solid fa-moon" />
+        </span>
+      </button>
+
+      <button
+        type="button"
+        className={styles.languageButton}
+        onClick={() => changeLanguage(nextLanguage)}
+        aria-label={`${t('interfacePreferences.language')}: ${nextLanguage.toUpperCase()}`}
+        title={`${t('interfacePreferences.language')}: ${nextLanguage.toUpperCase()}`}
+      >
+        {language.toUpperCase()}
+      </button>
     </aside>
   );
 }
