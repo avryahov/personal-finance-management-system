@@ -10,7 +10,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 vi.mock('../../../../shared/ui/password-input', () => ({
-  PasswordInput: ({ id, value, onChange, error, disabled }) => (
+  PasswordInput: ({ id, value, onChange, errorMessage, disabled }) => (
     <div>
       <input
         id={id}
@@ -18,13 +18,13 @@ vi.mock('../../../../shared/ui/password-input', () => ({
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
       />
-      {error && <span role="alert">{error}</span>}
+      {errorMessage && <span role="alert">{errorMessage}</span>}
     </div>
   ),
 }));
 
 vi.mock('../../../../shared/ui/pin-code-input', () => ({
-  PinCodeInput: ({ value, onChange, error, disabled, ariaLabel }) => (
+  PinCodeInput: ({ value, onChange, errorMessage, disabled, ariaLabel }) => (
     <div>
       <input
         aria-label={ariaLabel}
@@ -32,7 +32,7 @@ vi.mock('../../../../shared/ui/pin-code-input', () => ({
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
       />
-      {error && <span role="alert">{error}</span>}
+      {errorMessage && <span role="alert">{errorMessage}</span>}
     </div>
   ),
 }));

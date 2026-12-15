@@ -4,20 +4,13 @@ import { PasswordInput } from '../../../../shared/ui/password-input';
 
 import styles from './account-details-step.module.scss';
 
-/**
- * Отображает первый этап регистрации с данными аккаунта.
- *
- * @param {Object} props - Данные и обработчики полей.
- * @returns {JSX.Element} Поля регистрации аккаунта.
- */
-export function AccountDetailsStep({ values, errors, onChange, disabled = false }) {
+export function AccountDetailsStep({ values, errors, onChange, onBlur, disabled = false }) {
   const { t } = useTranslation();
 
   return (
     <div className={styles.fields}>
       <div className={styles.field}>
         <label htmlFor="registration-login">{t('registration.fields.login')}</label>
-
         <input
           id="registration-login"
           name="login"
@@ -26,11 +19,11 @@ export function AccountDetailsStep({ values, errors, onChange, disabled = false 
           placeholder={t('registration.placeholders.login')}
           value={values.login}
           onChange={(event) => onChange('login', event.target.value)}
+          onBlur={() => onBlur('login')}
           disabled={disabled}
           aria-invalid={Boolean(errors.login)}
           aria-describedby={errors.login ? 'registration-login-error' : undefined}
         />
-
         {errors.login && (
           <span className={styles.error} id="registration-login-error" role="alert">
             {t(errors.login)}
@@ -40,7 +33,6 @@ export function AccountDetailsStep({ values, errors, onChange, disabled = false 
 
       <div className={styles.field}>
         <label htmlFor="registration-email">{t('registration.fields.email')}</label>
-
         <input
           id="registration-email"
           name="email"
@@ -49,11 +41,11 @@ export function AccountDetailsStep({ values, errors, onChange, disabled = false 
           placeholder={t('registration.placeholders.email')}
           value={values.email}
           onChange={(event) => onChange('email', event.target.value)}
+          onBlur={() => onBlur('email')}
           disabled={disabled}
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? 'registration-email-error' : undefined}
         />
-
         {errors.email && (
           <span className={styles.error} id="registration-email-error" role="alert">
             {t(errors.email)}
@@ -63,7 +55,6 @@ export function AccountDetailsStep({ values, errors, onChange, disabled = false 
 
       <div className={styles.field}>
         <label htmlFor="registration-password">{t('registration.fields.password')}</label>
-
         <PasswordInput
           id="registration-password"
           name="password"
@@ -71,9 +62,11 @@ export function AccountDetailsStep({ values, errors, onChange, disabled = false 
           placeholder={t('registration.placeholders.password')}
           value={values.password}
           onChange={(value) => onChange('password', value)}
+          onBlur={() => onBlur('password')}
           disabled={disabled}
           ariaLabel={t('registration.fields.password')}
-          error={errors.password ? t(errors.password) : ''}
+          status={errors.password ? 'error' : 'normal'}
+          errorMessage={errors.password ? t(errors.password) : ''}
         />
       </div>
 
@@ -81,7 +74,6 @@ export function AccountDetailsStep({ values, errors, onChange, disabled = false 
         <label htmlFor="registration-confirm-password">
           {t('registration.fields.confirmPassword')}
         </label>
-
         <PasswordInput
           id="registration-confirm-password"
           name="confirmPassword"
@@ -89,9 +81,11 @@ export function AccountDetailsStep({ values, errors, onChange, disabled = false 
           placeholder={t('registration.placeholders.confirmPassword')}
           value={values.confirmPassword}
           onChange={(value) => onChange('confirmPassword', value)}
+          onBlur={() => onBlur('confirmPassword')}
           disabled={disabled}
           ariaLabel={t('registration.fields.confirmPassword')}
-          error={errors.confirmPassword ? t(errors.confirmPassword) : ''}
+          status={errors.confirmPassword ? 'error' : 'normal'}
+          errorMessage={errors.confirmPassword ? t(errors.confirmPassword) : ''}
         />
       </div>
     </div>

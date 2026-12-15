@@ -17,6 +17,7 @@ export function PinCodeInput({
   disabled = false,
   status = 'normal',
   errorMessage = '',
+  onBlur,
   autoFocus = false,
   ariaLabel = 'PIN',
 }) {
@@ -118,7 +119,13 @@ export function PinCodeInput({
   const errorId = errorMessage ? `${generatedId}-error` : undefined;
 
   return (
-    <div>
+    <div
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          onBlur?.();
+        }
+      }}
+    >
       <div className={containerClassName} role="group" aria-label={ariaLabel}>
         {digits.map((digit, index) => (
           <input

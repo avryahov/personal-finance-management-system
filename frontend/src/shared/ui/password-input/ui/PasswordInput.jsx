@@ -33,6 +33,7 @@ export function PasswordInput({
   disabled = false,
   status = 'normal',
   errorMessage = '',
+  onBlur,
   autoFocus = false,
   ariaLabel,
 }) {
@@ -67,6 +68,7 @@ export function PasswordInput({
           aria-invalid={status === 'error'}
           aria-describedby={errorId}
           onChange={(event) => onChange(event.target.value)}
+          onBlur={onBlur}
         />
 
         <button

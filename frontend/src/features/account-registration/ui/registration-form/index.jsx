@@ -33,6 +33,7 @@ export function RegistrationForm({ onSubmit, onLogin }) {
           errors={form.errors}
           onChange={form.updateField}
           disabled={form.isSubmitting}
+          onBlur={form.blurField}
         />
       </>
     ),
@@ -48,6 +49,7 @@ export function RegistrationForm({ onSubmit, onLogin }) {
           error={form.pinError}
           onChange={(value) => form.updatePin('pin', value)}
           disabled={form.isSubmitting}
+          onBlur={() => form.blurPin('pin')}
         />
       </>
     ),
@@ -63,6 +65,7 @@ export function RegistrationForm({ onSubmit, onLogin }) {
           error={form.pinError}
           onChange={(value) => form.updatePin('confirmPin', value)}
           disabled={form.isSubmitting}
+          onBlur={() => form.blurPin('confirmPin')}
         />
       </>
     ),
@@ -119,8 +122,16 @@ export function RegistrationForm({ onSubmit, onLogin }) {
             </button>
           )}
 
-          <button className={styles.submitButton} type="submit" disabled={form.isSubmitting}>
-            {form.isSubmitting ? t('registration.submitting') : t('actions.continue')}
+          <button
+            className={styles.submitButton}
+            type="submit"
+            disabled={form.isSubmitting || !form.canContinue}
+          >
+            {form.isSubmitting
+              ? t('registration.submitting')
+              : form.step === 3
+                ? t('actions.register')
+                : t('actions.continue')}
           </button>
         </div>
       </form>
