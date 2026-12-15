@@ -74,6 +74,28 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
+
+  // Shared input control tokens
+  --input-height: 42px;
+  --input-padding-x: 12px;
+  --input-adornment-width: 42px;
+  --input-border-width: 1px;
+  --input-font-size: 14px;
+  --input-line-height: 20px;
+  --input-transition: 0.2s ease;
+  --input-disabled-opacity: 0.6;
+  --input-focus-ring-size: 3px;
+
+  --input-border-color: var(--color-border, #dce3ec);
+  --input-radius: var(--radius-medium, 8px);
+  --input-background: var(--color-surface, #ffffff);
+  --input-text-color: var(--color-text-primary, #202938);
+  --input-placeholder-color: var(--color-text-secondary, #8b95a5);
+  --input-accent-color: var(--color-accent, #3478c8);
+  --input-accent-soft: var(--color-accent-soft, #e8f1fc);
+  --input-danger-color: var(--color-danger, #d34f55);
+  --input-danger-soft: var(--color-danger-soft, #fcedee);
+  --input-success-color: var(--color-success, #24966a);
 }
 
 [data-theme='dark'] {

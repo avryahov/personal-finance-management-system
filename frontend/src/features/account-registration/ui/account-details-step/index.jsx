@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { Input } from '../../../../shared/ui/input';
 import { PasswordInput } from '../../../../shared/ui/password-input';
 
 import styles from './account-details-step.module.scss';
@@ -11,18 +12,18 @@ export function AccountDetailsStep({ values, errors, onChange, onBlur, disabled 
     <div className={styles.fields}>
       <div className={styles.field}>
         <label htmlFor="registration-login">{t('registration.fields.login')}</label>
-        <input
+        <Input
           id="registration-login"
           name="login"
           type="text"
           autoComplete="username"
           placeholder={t('registration.placeholders.login')}
           value={values.login}
-          onChange={(event) => onChange('login', event.target.value)}
+          onChange={(value) => onChange('login', value)}
           onBlur={() => onBlur('login')}
           disabled={disabled}
-          aria-invalid={Boolean(errors.login)}
-          aria-describedby={errors.login ? 'registration-login-error' : undefined}
+          status={errors.login ? 'error' : 'normal'}
+          ariaDescribedBy={errors.login ? 'registration-login-error' : undefined}
         />
         {errors.login && (
           <span className={styles.error} id="registration-login-error" role="alert">
@@ -33,18 +34,18 @@ export function AccountDetailsStep({ values, errors, onChange, onBlur, disabled 
 
       <div className={styles.field}>
         <label htmlFor="registration-email">{t('registration.fields.email')}</label>
-        <input
+        <Input
           id="registration-email"
           name="email"
           type="email"
           autoComplete="email"
           placeholder={t('registration.placeholders.email')}
           value={values.email}
-          onChange={(event) => onChange('email', event.target.value)}
+          onChange={(value) => onChange('email', value)}
           onBlur={() => onBlur('email')}
           disabled={disabled}
-          aria-invalid={Boolean(errors.email)}
-          aria-describedby={errors.email ? 'registration-email-error' : undefined}
+          status={errors.email ? 'error' : 'normal'}
+          ariaDescribedBy={errors.email ? 'registration-email-error' : undefined}
         />
         {errors.email && (
           <span className={styles.error} id="registration-email-error" role="alert">
