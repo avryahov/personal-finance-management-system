@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "Personal Finance Management"
+    "name": "Personal Finance Management",
+    "pageTitles": {
+      "registration": "Registration",
+      "login": "Sign in"
+    }
   },
   "actions": {
     "save": "Save",
