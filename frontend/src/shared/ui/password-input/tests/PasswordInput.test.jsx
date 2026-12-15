@@ -2,9 +2,15 @@ import { useState } from 'react';
 
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import { i18n } from '../../../i18n';
 
 import { PasswordInput } from '../ui/PasswordInput';
+
+beforeEach(async () => {
+  await i18n.changeLanguage('en');
+});
 
 function ControlledPasswordInput(props) {
   const [value, setValue] = useState('');

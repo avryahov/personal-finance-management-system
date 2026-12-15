@@ -1,49 +1,55 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { i18n } from '../../../shared/i18n';
 
 import { AccountRegistrationForm } from '../ui/AccountRegistrationForm';
 
+beforeEach(async () => {
+  await i18n.changeLanguage('ru');
+});
+
 function fillValidForm() {
-  fireEvent.change(screen.getByLabelText('Login'), {
+  fireEvent.change(screen.getByLabelText('Логин'), {
     target: { value: 'alexander_01' },
   });
 
-  fireEvent.change(screen.getByLabelText('Email'), {
+  fireEvent.change(screen.getByLabelText('Электронная почта'), {
     target: { value: 'alex@example.com' },
   });
 
-  fireEvent.change(screen.getByLabelText('Password'), {
+  fireEvent.change(screen.getByLabelText('Пароль'), {
     target: { value: 'Password123' },
   });
 
-  fireEvent.change(screen.getByLabelText('Confirm Password'), {
+  fireEvent.change(screen.getByLabelText('Повторите пароль'), {
     target: { value: 'Password123' },
   });
 }
 
 describe('AccountRegistrationForm', () => {
-  it('renders all registration fields', () => {
+  it('renders all registration fields in Russian', () => {
     render(<AccountRegistrationForm onSubmit={vi.fn()} />);
 
-    expect(screen.getByLabelText('Login')).toBeInTheDocument();
-    expect(screen.getByLabelText('Email')).toBeInTheDocument();
-    expect(screen.getByLabelText('Password')).toBeInTheDocument();
-    expect(screen.getByLabelText('Confirm Password')).toBeInTheDocument();
+    expect(screen.getByLabelText('Логин')).toBeInTheDocument();
+    expect(screen.getByLabelText('Электронная почта')).toBeInTheDocument();
+    expect(screen.getByLabelText('Пароль')).toBeInTheDocument();
+    expect(screen.getByLabelText('Повторите пароль')).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: /Продолжить/ })).toBeInTheDocument();
   });
 
-  it('shows validation errors and does not submit invalid data', async () => {
+  it('shows localized validation errors and does not submit invalid data', async () => {
     const onSubmit = vi.fn();
 
     render(<AccountRegistrationForm onSubmit={onSubmit} />);
 
     fireEvent.click(screen.getByRole('button', { name: /Продолжить/ }));
 
-    expect(await screen.findByText(/Логин: 3–24 символа/)).toBeInTheDocument();
-    expect(screen.getByText('Введите корректный Email.')).toBeInTheDocument();
-    expect(screen.getByText('Минимум 8 символов, включая букву и цифру.')).toBeInTheDocument();
-    expect(screen.getByText('Пароли не совпадают.')).toBeInTheDocument();
+    expect(await screen.findByText('Введите логин.')).toBeInTheDocument();
+    expect(screen.getByText('Введите адрес электронной почты.')).toBeInTheDocument();
+    expect(screen.getByText('Введите пароль.')).toBeInTheDocument();
+    expect(screen.getByText('Повторите пароль.')).toBeInTheDocument();
 
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -81,8 +87,8 @@ describe('AccountRegistrationForm', () => {
       await screen.findByText('Не удалось отправить данные. Попробуйте ещё раз.'),
     ).toBeInTheDocument();
 
-    expect(screen.getByLabelText('Login')).toHaveValue('alexander_01');
-    expect(screen.getByLabelText('Email')).toHaveValue('alex@example.com');
+    expect(screen.getByLabelText('Логин')).toHaveValue('alexander_01');
+    expect(screen.getByLabelText('Электронная почта')).toHaveValue('alex@example.com');
   });
 
   it('calls onLogin when the login link is clicked', () => {

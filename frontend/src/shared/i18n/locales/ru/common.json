@@ -8,10 +8,48 @@
     "edit": "Редактировать",
     "delete": "Удалить",
     "confirm": "Подтвердить",
-    "back": "Назад"
+    "back": "Назад",
+    "continue": "Продолжить",
+    "submit": "Отправить"
   },
   "language": {
     "ru": "Русский",
     "en": "Английский"
+  },
+  "passwordInput": {
+    "fieldLabel": "Пароль",
+    "showPassword": "Показать пароль",
+    "hidePassword": "Скрыть пароль"
+  },
+  "registration": {
+    "title": "Создание аккаунта",
+    "description": "Заполните данные для регистрации.",
+    "step": "Этап {{current}} из {{total}}",
+    "fields": {
+      "login": "Логин",
+      "email": "Электронная почта",
+      "password": "Пароль",
+      "confirmPassword": "Повторите пароль"
+    },
+    "placeholders": {
+      "login": "Введите логин",
+      "email": "name@example.com",
+      "password": "Введите пароль",
+      "confirmPassword": "Повторите пароль"
+    },
+    "validation": {
+      "loginRequired": "Введите логин.",
+      "loginFormat": "Проверьте формат логина.",
+      "emailRequired": "Введите адрес электронной почты.",
+      "emailFormat": "Введите корректный адрес электронной почты.",
+      "passwordRequired": "Введите пароль.",
+      "passwordFormat": "Пароль должен содержать не менее 8 символов, включая букву и цифру.",
+      "confirmPasswordRequired": "Повторите пароль.",
+      "passwordMismatch": "Пароли не совпадают."
+    },
+    "submitError": "Не удалось отправить данные. Попробуйте ещё раз.",
+    "submitting": "Отправка...",
+    "alreadyHaveAccount": "Уже есть аккаунт?",
+    "loginLink": "Войти"
   }
 }

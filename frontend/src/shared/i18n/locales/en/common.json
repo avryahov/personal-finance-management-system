@@ -8,10 +8,48 @@
     "edit": "Edit",
     "delete": "Delete",
     "confirm": "Confirm",
-    "back": "Back"
+    "back": "Back",
+    "continue": "Continue",
+    "submit": "Submit"
   },
   "language": {
     "ru": "Russian",
     "en": "English"
+  },
+  "passwordInput": {
+    "fieldLabel": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "registration": {
+    "title": "Create account",
+    "description": "Enter your registration details.",
+    "step": "Step {{current}} of {{total}}",
+    "fields": {
+      "login": "Login",
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm password"
+    },
+    "placeholders": {
+      "login": "Enter login",
+      "email": "name@example.com",
+      "password": "Enter password",
+      "confirmPassword": "Repeat password"
+    },
+    "validation": {
+      "loginRequired": "Enter your login.",
+      "loginFormat": "Check the login format.",
+      "emailRequired": "Enter your email address.",
+      "emailFormat": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordFormat": "Password must contain at least 8 characters, including a letter and a digit.",
+      "confirmPasswordRequired": "Repeat your password.",
+      "passwordMismatch": "Passwords do not match."
+    },
+    "submitError": "Failed to submit the data. Please try again.",
+    "submitting": "Submitting...",
+    "alreadyHaveAccount": "Already have an account?",
+    "loginLink": "Sign in"
   }
 }

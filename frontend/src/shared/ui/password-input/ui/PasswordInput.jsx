@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import styles from './PasswordInput.module.scss';
 
@@ -19,7 +20,7 @@ import styles from './PasswordInput.module.scss';
  * @param {string} [props.status='normal'] - Визуальное состояние поля.
  * @param {string} [props.errorMessage=''] - Сообщение об ошибке под полем.
  * @param {boolean} [props.autoFocus=false] - Устанавливает фокус на поле после отображения.
- * @param {string} [props.ariaLabel='Password'] - Доступное имя поля ввода.
+ * @param {string} [props.ariaLabel] - Доступное имя поля ввода.
  * @returns {JSX.Element} Поле ввода пароля с кнопкой переключения видимости.
  */
 export function PasswordInput({
@@ -33,8 +34,10 @@ export function PasswordInput({
   status = 'normal',
   errorMessage = '',
   autoFocus = false,
-  ariaLabel = 'Password',
+  ariaLabel,
 }) {
+  const { t } = useTranslation();
+
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = errorMessage ? `${generatedId}-error` : undefined;
@@ -60,7 +63,7 @@ export function PasswordInput({
           autoComplete={autoComplete}
           autoFocus={autoFocus}
           disabled={disabled}
-          aria-label={ariaLabel}
+          aria-label={ariaLabel || t('passwordInput.fieldLabel')}
           aria-invalid={status === 'error'}
           aria-describedby={errorId}
           onChange={(event) => onChange(event.target.value)}
@@ -71,7 +74,7 @@ export function PasswordInput({
           type="button"
           onClick={toggleVisibility}
           disabled={disabled}
-          aria-label={isVisible ? 'Hide password' : 'Show password'}
+          aria-label={isVisible ? t('passwordInput.hidePassword') : t('passwordInput.showPassword')}
           aria-pressed={isVisible}
         >
           <i className={`fa-solid ${isVisible ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true" />

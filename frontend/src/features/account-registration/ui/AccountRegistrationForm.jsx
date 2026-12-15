@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { PasswordInput } from '../../../shared/ui/password-input';
 
@@ -30,6 +31,8 @@ const INITIAL_VALUES = {
  * @returns {JSX.Element} Форма регистрации.
  */
 export function AccountRegistrationForm({ onSubmit, onLogin }) {
+  const { t } = useTranslation();
+
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,7 +92,7 @@ export function AccountRegistrationForm({ onSubmit, onLogin }) {
         password: values.password,
       });
     } catch {
-      setSubmitError('Не удалось отправить данные. Попробуйте ещё раз.');
+      setSubmitError(t('registration.submitError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -97,20 +100,24 @@ export function AccountRegistrationForm({ onSubmit, onLogin }) {
 
   return (
     <section className={styles.registration}>
-      <div className={styles.steps} aria-label="Этап 1 из 3">
+      <div
+        className={styles.steps}
+        role="group"
+        aria-label={t('registration.step', { current: 1, total: 3 })}
+      >
         <span className={`${styles.step} ${styles.active}`} />
         <span className={styles.step} />
         <span className={styles.step} />
       </div>
 
-      <h1 className={styles.title}>Создание аккаунта</h1>
+      <h1 className={styles.title}>{t('registration.title')}</h1>
 
-      <p className={styles.description}>Заполните данные для регистрации.</p>
+      <p className={styles.description}>{t('registration.description')}</p>
 
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <form className={styles.form} onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="registration-login">
-            Login
+            {t('registration.fields.login')}
           </label>
 
           <input
@@ -119,7 +126,7 @@ export function AccountRegistrationForm({ onSubmit, onLogin }) {
             name="login"
             type="text"
             autoComplete="username"
-            placeholder="Введите логин"
+            placeholder={t('registration.placeholders.login')}
             value={values.login}
             onChange={(event) => handleChange('login', event.target.value)}
             disabled={isSubmitting}
@@ -129,14 +136,14 @@ export function AccountRegistrationForm({ onSubmit, onLogin }) {
 
           {errors.login && (
             <p className={styles.fieldError} id="registration-login-error" role="alert">
-              {errors.login}
+              {t(errors.login)}
             </p>
           )}
         </div>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="registration-email">
-            Email
+            {t('registration.fields.email')}
           </label>
 
           <input
@@ -145,7 +152,7 @@ export function AccountRegistrationForm({ onSubmit, onLogin }) {
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="name@example.com"
+            placeholder={t('registration.placeholders.email')}
             value={values.email}
             onChange={(event) => handleChange('email', event.target.value)}
             disabled={isSubmitting}
@@ -155,14 +162,14 @@ export function AccountRegistrationForm({ onSubmit, onLogin }) {
 
           {errors.email && (
             <p className={styles.fieldError} id="registration-email-error" role="alert">
-              {errors.email}
+              {t(errors.email)}
             </p>
           )}
         </div>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="registration-password">
-            Password
+            {t('registration.fields.password')}
           </label>
 
           <PasswordInput
@@ -170,18 +177,18 @@ export function AccountRegistrationForm({ onSubmit, onLogin }) {
             name="password"
             value={values.password}
             onChange={(value) => handleChange('password', value)}
-            placeholder="Введите пароль"
+            placeholder={t('registration.placeholders.password')}
             autoComplete="new-password"
             disabled={isSubmitting}
             status={errors.password ? 'error' : 'normal'}
-            errorMessage={errors.password || ''}
-            ariaLabel="Password"
+            errorMessage={errors.password ? t(errors.password) : ''}
+            ariaLabel={t('registration.fields.password')}
           />
         </div>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="registration-confirm-password">
-            Confirm Password
+            {t('registration.fields.confirmPassword')}
           </label>
 
           <PasswordInput
@@ -189,12 +196,12 @@ export function AccountRegistrationForm({ onSubmit, onLogin }) {
             name="confirmPassword"
             value={values.confirmPassword}
             onChange={(value) => handleChange('confirmPassword', value)}
-            placeholder="Повторите пароль"
+            placeholder={t('registration.placeholders.confirmPassword')}
             autoComplete="new-password"
             disabled={isSubmitting}
             status={errors.confirmPassword ? 'error' : 'normal'}
-            errorMessage={errors.confirmPassword || ''}
-            ariaLabel="Confirm Password"
+            errorMessage={errors.confirmPassword ? t(errors.confirmPassword) : ''}
+            ariaLabel={t('registration.fields.confirmPassword')}
           />
         </div>
 
@@ -205,21 +212,21 @@ export function AccountRegistrationForm({ onSubmit, onLogin }) {
         )}
 
         <button className={styles.submitButton} type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Отправка...' : 'Продолжить'}
+          {isSubmitting ? t('registration.submitting') : t('actions.continue')}
           <span aria-hidden="true">→</span>
         </button>
       </form>
 
       {onLogin && (
         <div className={styles.footer}>
-          Уже есть аккаунт?{' '}
+          {t('registration.alreadyHaveAccount')}{' '}
           <button
             className={styles.loginLink}
             type="button"
             onClick={onLogin}
             disabled={isSubmitting}
           >
-            Войти
+            {t('registration.loginLink')}
           </button>
         </div>
       )}

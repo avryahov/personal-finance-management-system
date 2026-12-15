@@ -12,17 +12,17 @@
   flex: 1;
   height: 4px;
   border-radius: 999px;
-  background: var(--border-primary);
+  background: var(--color-border, #e2e5e9);
 }
 
 .active {
-  background: var(--accent-primary);
+  background: var(--color-accent, #3478c8);
 }
 
 .title {
   margin: 0 0 8px;
 
-  color: var(--text-primary);
+  color: var(--color-text-primary, #20242c);
 
   font-size: 24px;
   line-height: 32px;
@@ -33,7 +33,7 @@
 .description {
   margin: 0 0 27px;
 
-  color: var(--text-secondary);
+  color: var(--color-text-secondary, #687080);
 
   font-size: 13px;
   line-height: 20px;
@@ -52,7 +52,7 @@
 }
 
 .label {
-  color: var(--text-secondary);
+  color: var(--color-text-secondary, #687080);
 
   font-size: 12px;
   font-weight: 550;
@@ -64,40 +64,38 @@
 
   padding: 0 12px;
 
-  border: 1px solid var(--border-primary);
-  border-radius: var(--radius-input);
+  border: 1px solid var(--color-border, #e2e5e9);
+  border-radius: var(--radius-medium, 8px);
 
-  background: var(--surface-primary);
-  color: var(--text-primary);
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text-primary, #20242c);
 
   font: inherit;
   font-size: 14px;
   line-height: 20px;
 
   transition:
-    border-color var(--transition),
-    background-color var(--transition),
-    box-shadow var(--transition);
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 
   &::placeholder {
-    color: var(--text-muted);
+    color: var(--color-text-secondary, #8b95a5);
   }
 
   &:hover:not(:disabled) {
-    border-color: var(--accent-primary);
-    background: var(--surface-secondary);
+    border-color: var(--color-accent, #3478c8);
   }
 
   &:focus {
-    border-color: var(--accent-primary);
-    background: var(--surface-primary);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    border-color: var(--color-accent, #3478c8);
+    box-shadow: 0 0 0 3px var(--color-accent-soft, #e8f1fc);
     outline: none;
   }
 
   &[aria-invalid='true'] {
-    border-color: var(--danger);
-    background: var(--danger-soft);
+    border-color: var(--color-danger, #d34f55);
+    background: var(--color-danger-soft, #fcedee);
   }
 
   &:disabled {
@@ -110,7 +108,7 @@
 .submitError {
   margin: 0;
 
-  color: var(--danger);
+  color: var(--color-danger, #d34f55);
 
   font-size: 11px;
   line-height: 16px;
@@ -129,10 +127,10 @@
   padding: 9px 16px;
 
   border: 0;
-  border-radius: var(--radius-button, 999px);
+  border-radius: 999px;
 
-  background: var(--accent-primary);
-  color: var(--text-on-accent, #fff);
+  background: var(--color-accent, #3478c8);
+  color: var(--color-text-on-accent, #ffffff);
 
   font: inherit;
   font-size: 13px;
@@ -141,15 +139,15 @@
   cursor: pointer;
 
   transition:
-    background-color var(--transition),
-    opacity var(--transition);
+    background-color 0.2s ease,
+    opacity 0.2s ease;
 
   &:hover:not(:disabled) {
-    background: var(--accent-hover);
+    background: var(--color-accent-hover, #2865aa);
   }
 
   &:focus-visible {
-    outline: 3px solid var(--accent-soft);
+    outline: 3px solid var(--color-accent-soft, #e8f1fc);
     outline-offset: 2px;
   }
 
@@ -162,7 +160,7 @@
 .footer {
   margin-top: 22px;
 
-  color: var(--text-secondary);
+  color: var(--color-text-secondary, #687080);
 
   font-size: 12px;
   text-align: center;
@@ -174,7 +172,7 @@
   border: 0;
   background: transparent;
 
-  color: var(--accent-primary);
+  color: var(--color-accent, #3478c8);
 
   font: inherit;
   font-weight: 600;
@@ -186,7 +184,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--accent-primary);
+    outline: 2px solid var(--color-accent, #3478c8);
     outline-offset: 3px;
   }
 

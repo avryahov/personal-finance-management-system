@@ -14,22 +14,31 @@ describe('validateRegistration', () => {
     expect(validateRegistration(validValues)).toEqual({});
   });
 
-  it('rejects login shorter than three characters', () => {
+  it('requires login', () => {
     const errors = validateRegistration({
       ...validValues,
-      login: 'ab',
+      login: '',
     });
 
-    expect(errors.login).toBeTruthy();
+    expect(errors.login).toBe('registration.validation.loginRequired');
   });
 
-  it('rejects login containing unsupported characters', () => {
+  it('rejects login with unsupported format', () => {
     const errors = validateRegistration({
       ...validValues,
       login: 'alex ander',
     });
 
-    expect(errors.login).toBeTruthy();
+    expect(errors.login).toBe('registration.validation.loginFormat');
+  });
+
+  it('requires email', () => {
+    const errors = validateRegistration({
+      ...validValues,
+      email: '',
+    });
+
+    expect(errors.email).toBe('registration.validation.emailRequired');
   });
 
   it('rejects invalid email', () => {
@@ -38,17 +47,27 @@ describe('validateRegistration', () => {
       email: 'invalid-email',
     });
 
-    expect(errors.email).toBe('Введите корректный Email.');
+    expect(errors.email).toBe('registration.validation.emailFormat');
   });
 
-  it('requires password with at least eight characters, a letter and a digit', () => {
+  it('requires password', () => {
+    const errors = validateRegistration({
+      ...validValues,
+      password: '',
+      confirmPassword: '',
+    });
+
+    expect(errors.password).toBe('registration.validation.passwordRequired');
+  });
+
+  it('rejects password that does not meet the current format constraints', () => {
     const errors = validateRegistration({
       ...validValues,
       password: 'password',
       confirmPassword: 'password',
     });
 
-    expect(errors.password).toBeTruthy();
+    expect(errors.password).toBe('registration.validation.passwordFormat');
   });
 
   it('rejects passwords that do not match', () => {
@@ -57,19 +76,19 @@ describe('validateRegistration', () => {
       confirmPassword: 'Different123',
     });
 
-    expect(errors.confirmPassword).toBe('Пароли не совпадают.');
+    expect(errors.confirmPassword).toBe('registration.validation.passwordMismatch');
   });
 
-  it('rejects empty password confirmation', () => {
+  it('requires password confirmation', () => {
     const errors = validateRegistration({
       ...validValues,
       confirmPassword: '',
     });
 
-    expect(errors.confirmPassword).toBeTruthy();
+    expect(errors.confirmPassword).toBe('registration.validation.confirmPasswordRequired');
   });
 
-  it('allows leading and trailing spaces around login and email', () => {
+  it('trims leading and trailing spaces around login and email', () => {
     const errors = validateRegistration({
       ...validValues,
       login: '  alexander_01  ',
