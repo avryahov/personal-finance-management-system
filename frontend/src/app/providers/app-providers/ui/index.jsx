@@ -2,6 +2,7 @@ import { I18nextProvider } from 'react-i18next';
 
 import { i18n } from '../../../../shared/i18n';
 import { QueryProvider } from '../../query-provider';
+import { initializeThemePreference } from '../../../../shared/config/theme-preference.js';
 
 /**
  * Подключает глобальные провайдеры приложения.
@@ -14,6 +15,7 @@ import { QueryProvider } from '../../query-provider';
  * @returns {JSX.Element} Дерево с подключёнными провайдерами.
  */
 export function AppProviders({ children }) {
+  initializeThemePreference();
   return (
     <I18nextProvider i18n={i18n}>
       <QueryProvider>{children}</QueryProvider>

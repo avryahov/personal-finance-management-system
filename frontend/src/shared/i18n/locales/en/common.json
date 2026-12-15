@@ -74,5 +74,16 @@
         "description": "Repeat the PIN you created in the previous step."
       }
     }
+  },
+  "interfacePreferences": {
+    "title": "Interface preferences",
+    "theme": "Theme",
+    "lightTheme": "Light",
+    "darkTheme": "Dark",
+    "language": "Language",
+    "switchTo": {
+      "light": "Switch to light theme",
+      "dark": "Switch to dark theme"
+    }
   }
 }

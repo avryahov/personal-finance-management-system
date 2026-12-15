@@ -74,5 +74,16 @@
         "description": "Повторите PIN-код, который вы создали ранее."
       }
     }
+  },
+  "interfacePreferences": {
+    "title": "Настройки интерфейса",
+    "theme": "Тема",
+    "lightTheme": "Светлая",
+    "darkTheme": "Тёмная",
+    "language": "Язык",
+    "switchTo": {
+      "light": "Включить светлую тему",
+      "dark": "Включить тёмную тему"
+    }
   }
 }
