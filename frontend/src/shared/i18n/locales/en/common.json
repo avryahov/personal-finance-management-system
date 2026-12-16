@@ -85,5 +85,15 @@
       "light": "Switch to light theme",
       "dark": "Switch to dark theme"
     }
+  },
+  "login": {
+    "title": "Welcome back",
+    "description": "Enter your PIN to sign in.",
+    "pinLabel": "PIN code",
+    "navigationLabel": "Sign-in actions",
+    "forgotPin": "Forgot PIN?",
+    "createAccount": "Create account",
+    "apiUnavailable": "PIN verification is not connected yet. Sign-in will be available after Backend integration.",
+    "recoveryUnavailable": "PIN recovery will be available after that flow is implemented."
   }
 }

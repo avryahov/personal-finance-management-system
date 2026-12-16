@@ -10,7 +10,7 @@ function RouterContent() {
 
   return (
     <Routes>
-      <Route path={ROUTE_PATHS.HOME} element={<Navigate to={ROUTE_PATHS.REGISTRATION} replace />} />
+      <Route path={ROUTE_PATHS.HOME} element={<Navigate to={ROUTE_PATHS.LOGIN} replace />} />
 
       <Route path={ROUTE_PATHS.REGISTRATION} element={<RegistrationPage />} />
 
