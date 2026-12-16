@@ -1,0 +1,24 @@
+{
+  "name": "backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node src/server.js",
+    "start": "node src/server.js",
+    "migrate": "node src/migrations/run-migrations.js",
+    "start:compose": "node src/migrations/run-migrations.js && node src/server.js",
+    "seed": "node src/seeds/run-seed.js",
+    "seed:reference": "node src/seeds/run-reference-seed.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.19.1",
+    "swagger-ui-express": "^5.0.1"
+  }
+}
