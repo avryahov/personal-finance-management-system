@@ -3,7 +3,8 @@
     "name": "Личный финансовый учёт",
     "pageTitles": {
       "registration": "Регистрация",
-      "login": "Вход"
+      "login": "Вход",
+      "pinRecovery": "Восстановление PIN"
     }
   },
   "actions": {
@@ -95,5 +96,17 @@
     "createAccount": "Создать аккаунт",
     "apiUnavailable": "Серверная проверка PIN пока не подключена. Вход станет доступен после интеграции Backend.",
     "recoveryUnavailable": "Восстановление PIN будет доступно после реализации соответствующего сценария."
+  },
+  "pinRecovery": {
+    "title": "Восстановление PIN-кода",
+    "description": "Введите пароль от аккаунта, чтобы продолжить восстановление PIN-кода.",
+    "passwordLabel": "Пароль от аккаунта",
+    "passwordPlaceholder": "Введите пароль",
+    "continue": "Продолжить",
+    "backToLogin": "Вернуться ко входу",
+    "validation": {
+      "passwordRequired": "Введите пароль от аккаунта."
+    },
+    "apiUnavailable": "Проверка пароля станет доступна после интеграции Backend."
   }
 }

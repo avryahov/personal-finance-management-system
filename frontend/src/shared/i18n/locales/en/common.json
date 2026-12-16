@@ -3,7 +3,8 @@
     "name": "Personal Finance Management",
     "pageTitles": {
       "registration": "Registration",
-      "login": "Sign in"
+      "login": "Sign in",
+      "pinRecovery": "PIN recovery"
     }
   },
   "actions": {
@@ -95,5 +96,17 @@
     "createAccount": "Create account",
     "apiUnavailable": "PIN verification is not connected yet. Sign-in will be available after Backend integration.",
     "recoveryUnavailable": "PIN recovery will be available after that flow is implemented."
+  },
+  "pinRecovery": {
+    "title": "PIN recovery",
+    "description": "Enter your account password to continue recovering your PIN.",
+    "passwordLabel": "Account password",
+    "passwordPlaceholder": "Enter your password",
+    "continue": "Continue",
+    "backToLogin": "Back to sign in",
+    "validation": {
+      "passwordRequired": "Enter your account password."
+    },
+    "apiUnavailable": "Password verification will be available after Backend integration."
   }
 }
