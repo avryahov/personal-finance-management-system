@@ -58,13 +58,9 @@ export function LoginPage() {
           )}
 
           <nav className={styles.links} aria-label={t('login.navigationLabel')}>
-            <button
-              className={styles.textButton}
-              type="button"
-              onClick={() => setNotice(t('login.recoveryUnavailable'))}
-            >
+            <Link className={styles.textButton} to={ROUTE_PATHS.PIN_RECOVERY}>
               {t('login.forgotPin')}
-            </button>
+            </Link>
             <Link className={styles.link} to={ROUTE_PATHS.REGISTRATION}>
               {t('login.createAccount')}
             </Link>

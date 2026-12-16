@@ -2,6 +2,7 @@ export const ROUTE_PATHS = {
   HOME: '/',
   REGISTRATION: '/registration',
   LOGIN: '/login',
+  PIN_RECOVERY: '/pin-recovery',
   ACCOUNTS: '/accounts',
   ACCOUNT: '/accounts/:accountId',
   TRANSACTION_DETAILS: '/transactions/:transactionId',

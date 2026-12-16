@@ -7,6 +7,7 @@ import { ROUTE_PATHS } from '../config/route-paths.js';
 const PAGE_TITLE_KEYS = {
   [ROUTE_PATHS.REGISTRATION]: 'app.pageTitles.registration',
   [ROUTE_PATHS.LOGIN]: 'app.pageTitles.login',
+  [ROUTE_PATHS.PIN_RECOVERY]: 'app.pageTitles.pinRecovery',
 };
 
 export function useDocumentMetadata() {
@@ -19,5 +20,5 @@ export function useDocumentMetadata() {
 
     document.documentElement.lang = language;
     document.title = pageTitleKey ? `${t(pageTitleKey)} — ${t('app.name')}` : t('app.name');
-  }, [i18n.language, location.pathname, t]);
+  }, [i18n.language, i18n.resolvedLanguage, location.pathname, t]);
 }
