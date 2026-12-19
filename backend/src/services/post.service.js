@@ -1,7 +1,7 @@
 import { Comment, Post } from '../models/index.js';
 import { ERROR_MESSAGES, createHttpError } from '../utils/http-error.js';
 
-const toPostListItem = post => ({
+const toPostListItem = (post) => ({
   id: post.id,
   title: post.title,
   imageUrl: post.imageUrl,
@@ -9,7 +9,7 @@ const toPostListItem = post => ({
   commentsCount: post.commentsCount ?? 0,
 });
 
-const toPostDetail = post => ({
+const toPostDetail = (post) => ({
   id: post.id,
   title: post.title,
   imageUrl: post.imageUrl,
@@ -17,7 +17,7 @@ const toPostDetail = post => ({
   publishedAt: post.publishedAt,
 });
 
-const toCommentItem = comment => ({
+const toCommentItem = (comment) => ({
   id: comment.id,
   authorId: comment.authorId?._id ? comment.authorId._id.toString() : comment.authorId.toString(),
   author: comment.authorId?.login || null,
@@ -44,7 +44,7 @@ export const getPostsList = async ({ page, limit, search }) => {
     Post.find(query).sort({ publishedAt: -1 }).skip(skip).limit(safeLimit),
     Post.countDocuments(query),
   ]);
-  const postIds = posts.map(post => post._id);
+  const postIds = posts.map((post) => post._id);
   const commentsByPostId =
     postIds.length === 0
       ? new Map()
@@ -65,16 +65,16 @@ export const getPostsList = async ({ page, limit, search }) => {
                 },
               },
             ])
-          ).map(({ _id, commentsCount }) => [_id.toString(), commentsCount])
+          ).map(({ _id, commentsCount }) => [_id.toString(), commentsCount]),
         );
 
   return {
-    posts: posts.map(post =>
+    posts: posts.map((post) =>
       toPostListItem({
         ...post.toObject(),
         id: post.id,
         commentsCount: commentsByPostId.get(post._id.toString()) ?? 0,
-      })
+      }),
     ),
     pagination: {
       page: safePage,
@@ -112,14 +112,16 @@ export const updatePostById = async (postId, { title, imageUrl, content }) => {
     },
     {
       new: true,
-    }
+    },
   );
 
   if (!post) {
     throw createHttpError(404, ERROR_MESSAGES.POST_NOT_FOUND);
   }
 
-  const comments = await Comment.find({ postId }).populate({ path: 'authorId', select: 'login' }).sort({ publishedAt: 1 });
+  const comments = await Comment.find({ postId })
+    .populate({ path: 'authorId', select: 'login' })
+    .sort({ publishedAt: 1 });
 
   return {
     ...toPostDetail(post),
@@ -127,7 +129,7 @@ export const updatePostById = async (postId, { title, imageUrl, content }) => {
   };
 };
 
-export const deletePostById = async postId => {
+export const deletePostById = async (postId) => {
   const post = await Post.findByIdAndDelete(postId);
 
   if (!post) {
@@ -137,10 +139,12 @@ export const deletePostById = async postId => {
   await Comment.deleteMany({ postId });
 };
 
-export const getPostById = async postId => {
+export const getPostById = async (postId) => {
   const [post, comments] = await Promise.all([
     Post.findById(postId),
-    Comment.find({ postId }).populate({ path: 'authorId', select: 'login' }).sort({ publishedAt: 1 }),
+    Comment.find({ postId })
+      .populate({ path: 'authorId', select: 'login' })
+      .sort({ publishedAt: 1 }),
   ]);
 
   if (!post) {

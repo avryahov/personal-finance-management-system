@@ -16,7 +16,7 @@ const runSeed = async () => {
   await mongoose.disconnect();
 };
 
-runSeed().catch(error => {
+runSeed().catch((error) => {
   console.error('Failed to run seed', error);
   process.exit(1);
 });

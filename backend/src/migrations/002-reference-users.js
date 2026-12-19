@@ -8,10 +8,10 @@ export const description = 'Import full reference users from author-blog db.json
 export const up = async () => {
   const referenceDb = await loadReferenceDb();
   const roles = await Role.find({});
-  const rolesByKey = Object.fromEntries(roles.map(role => [role.key, role]));
+  const rolesByKey = Object.fromEntries(roles.map((role) => [role.key, role]));
 
   const users = await Promise.all(
-    referenceDb.users.map(async user => {
+    referenceDb.users.map(async (user) => {
       const roleKey = legacyRoleIdToKey[user.role_id] ?? 'guest';
       const role = rolesByKey[roleKey];
 
@@ -26,10 +26,10 @@ export const up = async () => {
         roleId: role.id,
         registeredAt: parseReferenceDate(user.registered_at, '12:00:00'),
       };
-    })
+    }),
   );
 
-  const operations = users.map(user => ({
+  const operations = users.map((user) => ({
     updateOne: {
       filter: {
         $or: [{ sourceId: user.sourceId }, { login: user.login }],

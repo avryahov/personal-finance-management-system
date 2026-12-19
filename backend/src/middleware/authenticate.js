@@ -1,8 +1,8 @@
-import mongoose from "mongoose";
-import User from "../models/user.model.js";
-import { findActiveSession } from "../services/session.service.js";
-import { ERROR_MESSAGES, createHttpError } from "../utils/http-error.js";
-import { verifyToken } from "../utils/token.js";
+import mongoose from 'mongoose';
+import User from '../models/user.model.js';
+import { findActiveSession } from '../services/session.service.js';
+import { ERROR_MESSAGES, createHttpError } from '../utils/http-error.js';
+import { verifyToken } from '../utils/token.js';
 
 /**
  * Проверяет JWT, серверную сессию и активность пользователя.
@@ -14,12 +14,10 @@ import { verifyToken } from "../utils/token.js";
  */
 export const authenticate = async (req, _res, next) => {
   try {
-    const authorizationHeader = req.headers.authorization || "";
-    const [scheme, token, ...extraParts] = authorizationHeader
-      .trim()
-      .split(/\s+/);
+    const authorizationHeader = req.headers.authorization || '';
+    const [scheme, token, ...extraParts] = authorizationHeader.trim().split(/\s+/);
 
-    if (scheme !== "Bearer" || !token || extraParts.length > 0) {
+    if (scheme !== 'Bearer' || !token || extraParts.length > 0) {
       throw createHttpError(401, ERROR_MESSAGES.AUTH_REQUIRED);
     }
 
@@ -27,7 +25,7 @@ export const authenticate = async (req, _res, next) => {
 
     if (
       !payload ||
-      typeof payload !== "object" ||
+      typeof payload !== 'object' ||
       !mongoose.isObjectIdOrHexString(payload.userId) ||
       !mongoose.isObjectIdOrHexString(payload.sessionId)
     ) {
@@ -45,7 +43,7 @@ export const authenticate = async (req, _res, next) => {
 
     const user = await User.findOne({
       _id: payload.userId,
-      status: "ACTIVE",
+      status: 'ACTIVE',
     });
 
     if (!user) {

@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /**
  * Создаёт криптографически стойкий токен продолжения регистрации.
@@ -6,7 +6,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
  * @returns {{ token: string, tokenHash: string }} Токен и его хеш.
  */
 export const createRegistrationToken = () => {
-  const token = randomBytes(32).toString("base64url");
+  const token = randomBytes(32).toString('base64url');
 
   return {
     token,
@@ -21,7 +21,7 @@ export const createRegistrationToken = () => {
  * @returns {string} Хеш токена в шестнадцатеричном формате.
  */
 const hashRegistrationToken = (token) => {
-  return createHash("sha256").update(token).digest("hex");
+  return createHash('sha256').update(token).digest('hex');
 };
 
 /**
@@ -33,16 +33,16 @@ const hashRegistrationToken = (token) => {
  */
 export const verifyRegistrationToken = (token, storedHash) => {
   if (
-    typeof token !== "string" ||
+    typeof token !== 'string' ||
     token.length !== 43 ||
-    typeof storedHash !== "string" ||
+    typeof storedHash !== 'string' ||
     !/^[a-f0-9]{64}$/i.test(storedHash)
   ) {
     return false;
   }
 
-  const actualHash = Buffer.from(hashRegistrationToken(token), "hex");
-  const expectedHash = Buffer.from(storedHash, "hex");
+  const actualHash = Buffer.from(hashRegistrationToken(token), 'hex');
+  const expectedHash = Buffer.from(storedHash, 'hex');
 
   return timingSafeEqual(actualHash, expectedHash);
 };

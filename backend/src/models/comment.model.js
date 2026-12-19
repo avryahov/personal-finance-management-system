@@ -38,7 +38,7 @@ const commentSchema = new mongoose.Schema(
   {
     timestamps: true,
     versionKey: false,
-  }
+  },
 );
 
 commentSchema.index({ postId: 1, publishedAt: -1 });

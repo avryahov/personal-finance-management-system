@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 const { Schema, model, models } = mongoose;
 
@@ -6,7 +6,7 @@ const sessionSchema = new Schema(
   {
     userId: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
       index: true,
     },
@@ -41,25 +41,16 @@ const sessionSchema = new Schema(
   },
   {
     versionKey: false,
-    strict: "throw",
+    strict: 'throw',
   },
 );
 
-sessionSchema.index(
-  { tokenHash: 1 },
-  { unique: true, name: "session_token_hash_unique" },
-);
+sessionSchema.index({ tokenHash: 1 }, { unique: true, name: 'session_token_hash_unique' });
 
-sessionSchema.index(
-  { expiresAt: 1 },
-  { expireAfterSeconds: 0, name: "session_ttl" },
-);
+sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0, name: 'session_ttl' });
 
-sessionSchema.index(
-  { userId: 1, expiresAt: 1 },
-  { name: "session_user_expiry" },
-);
+sessionSchema.index({ userId: 1, expiresAt: 1 }, { name: 'session_user_expiry' });
 
-const Session = models.Session || model("Session", sessionSchema);
+const Session = models.Session || model('Session', sessionSchema);
 
 export default Session;

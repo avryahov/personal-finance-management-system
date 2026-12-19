@@ -5,7 +5,7 @@ import { postRouter } from './post.routes.js';
 import { roleRouter } from './role.routes.js';
 import { userRouter } from './user.routes.js';
 
-export const registerRoutes = app => {
+export const registerRoutes = (app) => {
   app.use('/api/auth', authRouter);
   app.use('/api/comments', commentRouter);
   app.use('/api/health', healthRouter);

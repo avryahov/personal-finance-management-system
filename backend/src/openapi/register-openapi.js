@@ -1,7 +1,7 @@
 import swaggerUi from 'swagger-ui-express';
 import { createOpenApiSpec } from './spec.js';
 
-export const registerOpenApi = app => {
+export const registerOpenApi = (app) => {
   const openApiSpec = createOpenApiSpec();
 
   app.get('/api/openapi.json', (_req, res) => {
@@ -17,6 +17,6 @@ export const registerOpenApi = app => {
       swaggerOptions: {
         url: '/api/openapi.json',
       },
-    })
+    }),
   );
 };

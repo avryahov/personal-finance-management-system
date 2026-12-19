@@ -39,12 +39,20 @@ const migrationStateSchema = new mongoose.Schema(
   {
     versionKey: false,
     collection: 'schema_migrations',
-  }
+  },
 );
 
-const MigrationState = mongoose.models.MigrationState || mongoose.model('MigrationState', migrationStateSchema);
+const MigrationState =
+  mongoose.models.MigrationState || mongoose.model('MigrationState', migrationStateSchema);
 
-const migrations = [migration001, migration002, migration003, migration004, migration005, migration006];
+const migrations = [
+  migration001,
+  migration002,
+  migration003,
+  migration004,
+  migration005,
+  migration006,
+];
 
 export const getDatabaseSummary = async () => ({
   roles: await Role.countDocuments(),

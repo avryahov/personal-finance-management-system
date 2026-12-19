@@ -1,4 +1,4 @@
-import { ERROR_MESSAGES, createHttpError } from "../utils/http-error.js";
+import { ERROR_MESSAGES, createHttpError } from '../utils/http-error.js';
 
 /**
  * Получает нормализованный идентификатор роли пользователя.
@@ -7,12 +7,9 @@ import { ERROR_MESSAGES, createHttpError } from "../utils/http-error.js";
  * @returns {string | null} Идентификатор роли в верхнем регистре.
  */
 const getUserRole = (user) => {
-  const role =
-    typeof user?.role === "string"
-      ? user.role
-      : (user?.role?.key ?? user?.roleId?.key);
+  const role = typeof user?.role === 'string' ? user.role : (user?.role?.key ?? user?.roleId?.key);
 
-  return typeof role === "string" ? role.toUpperCase() : null;
+  return typeof role === 'string' ? role.toUpperCase() : null;
 };
 
 /**
@@ -23,9 +20,7 @@ const getUserRole = (user) => {
  */
 export const authorize = (allowedRoles) => {
   const normalizedAllowedRoles = Array.isArray(allowedRoles)
-    ? allowedRoles
-        .filter((role) => typeof role === "string")
-        .map((role) => role.toUpperCase())
+    ? allowedRoles.filter((role) => typeof role === 'string').map((role) => role.toUpperCase())
     : [];
 
   return (req, _res, next) => {

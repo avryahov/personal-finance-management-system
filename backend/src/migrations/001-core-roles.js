@@ -5,7 +5,7 @@ export const id = '001-core-roles';
 export const description = 'Create core roles for ACL and auth flows';
 
 export const up = async () => {
-  const operations = roleSeed.map(role => ({
+  const operations = roleSeed.map((role) => ({
     updateOne: {
       filter: { key: role.key },
       update: {

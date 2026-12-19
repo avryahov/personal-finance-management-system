@@ -14,7 +14,7 @@ export const createApp = () => {
     cors({
       origin: env.clientOrigin,
       credentials: true,
-    })
+    }),
   );
   app.use(express.json());
 

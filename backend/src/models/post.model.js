@@ -31,7 +31,7 @@ const postSchema = new mongoose.Schema(
   {
     timestamps: true,
     versionKey: false,
-  }
+  },
 );
 
 postSchema.index({ title: 'text' });

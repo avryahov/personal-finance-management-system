@@ -18,15 +18,15 @@ const seedUsers = [
   },
 ];
 
-export const buildUserSeed = async rolesByKey => {
+export const buildUserSeed = async (rolesByKey) => {
   const registeredAt = new Date();
 
   return Promise.all(
-    seedUsers.map(async user => ({
+    seedUsers.map(async (user) => ({
       login: user.login,
       passwordHash: await bcrypt.hash(user.password, 10),
       roleId: rolesByKey[user.roleKey].id,
       registeredAt,
-    }))
+    })),
   );
 };

@@ -27,6 +27,8 @@ export const loadReferenceDb = async () => {
 
     return JSON.parse(raw);
   } catch (error) {
-    throw new Error(`Failed to read reference db.json at ${referenceDbUrl.pathname}: ${error.message}`);
+    throw new Error(
+      `Failed to read reference db.json at ${referenceDbUrl.pathname}: ${error.message}`,
+    );
   }
 };

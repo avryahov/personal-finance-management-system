@@ -1,5 +1,11 @@
 import { Router } from 'express';
-import { createPost, deletePost, getPost, getPosts, updatePost } from '../controllers/post.controller.js';
+import {
+  createPost,
+  deletePost,
+  getPost,
+  getPosts,
+  updatePost,
+} from '../controllers/post.controller.js';
 import { createComment } from '../controllers/comment.controller.js';
 import { authorize } from '../middleware/authorize.js';
 import { authenticate } from '../middleware/authenticate.js';

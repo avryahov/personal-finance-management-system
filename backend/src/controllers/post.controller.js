@@ -1,4 +1,10 @@
-import { createPostItem, deletePostById, getPostById, getPostsList, updatePostById } from '../services/post.service.js';
+import {
+  createPostItem,
+  deletePostById,
+  getPostById,
+  getPostsList,
+  updatePostById,
+} from '../services/post.service.js';
 
 export const getPosts = async (req, res, next) => {
   try {

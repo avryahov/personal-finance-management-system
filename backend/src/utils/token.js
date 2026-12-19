@@ -4,13 +4,13 @@ import { ERROR_MESSAGES, createHttpError } from './http-error.js';
 
 const getJwtSecret = () => readServerEnv().jwtSecret;
 
-export const signToken = payload => {
+export const signToken = (payload) => {
   return jwt.sign(payload, getJwtSecret(), {
     expiresIn: '7d',
   });
 };
 
-export const verifyToken = token => {
+export const verifyToken = (token) => {
   try {
     return jwt.verify(token, getJwtSecret());
   } catch {

@@ -4,13 +4,15 @@ import { loadReferenceDb, parseReferenceDate } from './reference-db.js';
 export const id = '003-reference-posts-comments';
 export const description = 'Import full reference posts and comments from author-blog db.json';
 
-const buildCommentSourceKey = comment =>
-  [comment.id, comment.author_id, comment.post_id, comment.published_at, comment.content].map(value => String(value)).join('::');
+const buildCommentSourceKey = (comment) =>
+  [comment.id, comment.author_id, comment.post_id, comment.published_at, comment.content]
+    .map((value) => String(value))
+    .join('::');
 
 export const up = async () => {
   const referenceDb = await loadReferenceDb();
 
-  const postOperations = referenceDb.posts.map(post => ({
+  const postOperations = referenceDb.posts.map((post) => ({
     updateOne: {
       filter: { sourceId: String(post.id) },
       update: {
@@ -36,11 +38,11 @@ export const up = async () => {
     User.find({ sourceId: { $exists: true, $ne: null } }),
     Post.find({ sourceId: { $exists: true, $ne: null } }),
   ]);
-  const userIdsBySourceId = new Map(users.map(user => [user.sourceId, user.id]));
-  const postIdsBySourceId = new Map(posts.map(post => [post.sourceId, post.id]));
+  const userIdsBySourceId = new Map(users.map((user) => [user.sourceId, user.id]));
+  const postIdsBySourceId = new Map(posts.map((post) => [post.sourceId, post.id]));
 
   const commentOperations = referenceDb.comments
-    .map(comment => {
+    .map((comment) => {
       const authorId = userIdsBySourceId.get(String(comment.author_id));
       const postId = postIdsBySourceId.get(String(comment.post_id));
 

@@ -2,10 +2,13 @@ import { Comment, Post, User } from '../models/index.js';
 import { loadReferenceDb, parseReferenceDate } from './reference-db.js';
 
 export const id = '006-reconcile-reference-comments';
-export const description = 'Reconcile legacy and source-keyed reference comments to a single full reference dataset';
+export const description =
+  'Reconcile legacy and source-keyed reference comments to a single full reference dataset';
 
-const buildCommentSourceKey = comment =>
-  [comment.id, comment.author_id, comment.post_id, comment.published_at, comment.content].map(value => String(value)).join('::');
+const buildCommentSourceKey = (comment) =>
+  [comment.id, comment.author_id, comment.post_id, comment.published_at, comment.content]
+    .map((value) => String(value))
+    .join('::');
 
 export const up = async () => {
   const referenceDb = await loadReferenceDb();
@@ -13,8 +16,8 @@ export const up = async () => {
     User.find({ sourceId: { $exists: true, $ne: null } }),
     Post.find({ sourceId: { $exists: true, $ne: null } }),
   ]);
-  const userIdsBySourceId = new Map(users.map(user => [user.sourceId, user._id]));
-  const postIdsBySourceId = new Map(posts.map(post => [post.sourceId, post._id]));
+  const userIdsBySourceId = new Map(users.map((user) => [user.sourceId, user._id]));
+  const postIdsBySourceId = new Map(posts.map((post) => [post.sourceId, post._id]));
 
   for (const comment of referenceDb.comments) {
     const authorId = userIdsBySourceId.get(String(comment.author_id));
@@ -46,7 +49,7 @@ export const up = async () => {
       continue;
     }
 
-    const canonical = matches.find(item => item.sourceKey === sourceKey) || matches[0];
+    const canonical = matches.find((item) => item.sourceKey === sourceKey) || matches[0];
 
     canonical.sourceId = sourceId;
     canonical.sourceKey = sourceKey;
@@ -56,7 +59,7 @@ export const up = async () => {
     canonical.publishedAt = publishedAt;
     await canonical.save();
 
-    const duplicateIds = matches.filter(item => item.id !== canonical.id).map(item => item._id);
+    const duplicateIds = matches.filter((item) => item.id !== canonical.id).map((item) => item._id);
 
     if (duplicateIds.length > 0) {
       await Comment.deleteMany({ _id: { $in: duplicateIds } });

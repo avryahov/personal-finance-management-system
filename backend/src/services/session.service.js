@@ -1,7 +1,7 @@
-import { createHash, timingSafeEqual } from "node:crypto";
-import mongoose from "mongoose";
-import Session from "../models/session.model.js";
-import { signToken } from "../utils/token.js";
+import { createHash, timingSafeEqual } from 'node:crypto';
+import mongoose from 'mongoose';
+import Session from '../models/session.model.js';
+import { signToken } from '../utils/token.js';
 
 /**
  * Время бездействия до истечения сессии — 10 минут.
@@ -24,7 +24,7 @@ const SESSION_ABSOLUTE_TIMEOUT_MS = 7 * 24 * 60 * 60 * 1000;
  * @returns {string} Хеш токена в шестнадцатеричном формате.
  */
 const hashToken = (token) => {
-  return createHash("sha256").update(token).digest("hex");
+  return createHash('sha256').update(token).digest('hex');
 };
 
 /**
@@ -36,16 +36,16 @@ const hashToken = (token) => {
  */
 const isTokenHashValid = (storedHash, token) => {
   if (
-    typeof storedHash !== "string" ||
+    typeof storedHash !== 'string' ||
     !/^[a-f0-9]{64}$/i.test(storedHash) ||
-    typeof token !== "string" ||
+    typeof token !== 'string' ||
     token.length === 0
   ) {
     return false;
   }
 
-  const actualHash = Buffer.from(hashToken(token), "hex");
-  const expectedHash = Buffer.from(storedHash, "hex");
+  const actualHash = Buffer.from(hashToken(token), 'hex');
+  const expectedHash = Buffer.from(storedHash, 'hex');
 
   return timingSafeEqual(actualHash, expectedHash);
 };
@@ -61,21 +61,16 @@ const isTokenHashValid = (storedHash, token) => {
  */
 export const createSession = async (userId, options = {}) => {
   if (!mongoose.isObjectIdOrHexString(userId)) {
-    throw new TypeError("userId must be a valid MongoDB ObjectId");
+    throw new TypeError('userId must be a valid MongoDB ObjectId');
   }
 
   const now = new Date();
   const sessionId = new mongoose.Types.ObjectId();
 
-  const absoluteExpiresAt = new Date(
-    now.getTime() + SESSION_ABSOLUTE_TIMEOUT_MS,
-  );
+  const absoluteExpiresAt = new Date(now.getTime() + SESSION_ABSOLUTE_TIMEOUT_MS);
 
   const expiresAt = new Date(
-    Math.min(
-      now.getTime() + SESSION_IDLE_TIMEOUT_MS,
-      absoluteExpiresAt.getTime(),
-    ),
+    Math.min(now.getTime() + SESSION_IDLE_TIMEOUT_MS, absoluteExpiresAt.getTime()),
   );
 
   const token = signToken({
@@ -116,9 +111,9 @@ export const createSession = async (userId, options = {}) => {
  */
 export const findActiveSession = async ({ sessionId, token }) => {
   if (
-    typeof sessionId !== "string" ||
+    typeof sessionId !== 'string' ||
     !mongoose.isObjectIdOrHexString(sessionId) ||
-    typeof token !== "string" ||
+    typeof token !== 'string' ||
     token.length === 0
   ) {
     return null;
@@ -130,7 +125,7 @@ export const findActiveSession = async ({ sessionId, token }) => {
     _id: sessionId,
     expiresAt: { $gt: now },
     absoluteExpiresAt: { $gt: now },
-  }).select("+tokenHash");
+  }).select('+tokenHash');
 
   if (!session) {
     return null;
@@ -153,10 +148,7 @@ export const findActiveSession = async ({ sessionId, token }) => {
  * @returns {Promise<boolean>} Результат обновления действующей сессии.
  */
 export const refreshSessionActivity = async (sessionId) => {
-  if (
-    typeof sessionId !== "string" ||
-    !mongoose.isObjectIdOrHexString(sessionId)
-  ) {
+  if (typeof sessionId !== 'string' || !mongoose.isObjectIdOrHexString(sessionId)) {
     return false;
   }
 
@@ -174,14 +166,14 @@ export const refreshSessionActivity = async (sessionId) => {
       {
         $set: {
           lastActivityAt: {
-            $max: ["$lastActivityAt", now],
+            $max: ['$lastActivityAt', now],
           },
           expiresAt: {
             $min: [
               {
-                $max: ["$expiresAt", nextExpiresAt],
+                $max: ['$expiresAt', nextExpiresAt],
               },
-              "$absoluteExpiresAt",
+              '$absoluteExpiresAt',
             ],
           },
         },
@@ -199,10 +191,7 @@ export const refreshSessionActivity = async (sessionId) => {
  * @returns {Promise<boolean>} Признак удаления сессии.
  */
 export const revokeSession = async (sessionId) => {
-  if (
-    typeof sessionId !== "string" ||
-    !mongoose.isObjectIdOrHexString(sessionId)
-  ) {
+  if (typeof sessionId !== 'string' || !mongoose.isObjectIdOrHexString(sessionId)) {
     return false;
   }
 

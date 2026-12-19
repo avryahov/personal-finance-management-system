@@ -2,10 +2,13 @@ import { Comment, Post, User } from '../models/index.js';
 import { loadReferenceDb, parseReferenceDate } from './reference-db.js';
 
 export const id = '005-reference-comment-source-keys';
-export const description = 'Backfill unique source keys for reference comments and restore duplicate comment ids from db.json';
+export const description =
+  'Backfill unique source keys for reference comments and restore duplicate comment ids from db.json';
 
-const buildCommentSourceKey = comment =>
-  [comment.id, comment.author_id, comment.post_id, comment.published_at, comment.content].map(value => String(value)).join('::');
+const buildCommentSourceKey = (comment) =>
+  [comment.id, comment.author_id, comment.post_id, comment.published_at, comment.content]
+    .map((value) => String(value))
+    .join('::');
 
 export const up = async () => {
   try {
@@ -24,11 +27,11 @@ export const up = async () => {
     User.find({ sourceId: { $exists: true, $ne: null } }),
     Post.find({ sourceId: { $exists: true, $ne: null } }),
   ]);
-  const userIdsBySourceId = new Map(users.map(user => [user.sourceId, user.id]));
-  const postIdsBySourceId = new Map(posts.map(post => [post.sourceId, post.id]));
+  const userIdsBySourceId = new Map(users.map((user) => [user.sourceId, user.id]));
+  const postIdsBySourceId = new Map(posts.map((post) => [post.sourceId, post.id]));
 
   const commentOperations = referenceDb.comments
-    .map(comment => {
+    .map((comment) => {
       const authorId = userIdsBySourceId.get(String(comment.author_id));
       const postId = postIdsBySourceId.get(String(comment.post_id));
 

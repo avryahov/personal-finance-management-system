@@ -1,4 +1,4 @@
-const jsonContent = schemaRef => ({
+const jsonContent = (schemaRef) => ({
   'application/json': {
     schema: {
       $ref: schemaRef,
@@ -442,12 +442,27 @@ export const createOpenApiSpec = () => ({
       },
     },
     responses: {
-      BadRequest: createErrorResponse('Request validation failed or identifier is invalid', 'Некорректный идентификатор'),
-      Unauthorized: createErrorResponse('Bearer token is missing, malformed or invalid', 'Нужна авторизация'),
-      Forbidden: createErrorResponse('Authenticated user role is not allowed for this operation', 'Недостаточно прав'),
+      BadRequest: createErrorResponse(
+        'Request validation failed or identifier is invalid',
+        'Некорректный идентификатор',
+      ),
+      Unauthorized: createErrorResponse(
+        'Bearer token is missing, malformed or invalid',
+        'Нужна авторизация',
+      ),
+      Forbidden: createErrorResponse(
+        'Authenticated user role is not allowed for this operation',
+        'Недостаточно прав',
+      ),
       NotFound: createErrorResponse('Requested entity or route was not found', 'Маршрут не найден'),
-      Conflict: createErrorResponse('Operation conflicts with current backend state', 'Пользователь с таким логином уже существует'),
-      InternalServerError: createErrorResponse('Unexpected backend failure', 'Внутренняя ошибка сервера'),
+      Conflict: createErrorResponse(
+        'Operation conflicts with current backend state',
+        'Пользователь с таким логином уже существует',
+      ),
+      InternalServerError: createErrorResponse(
+        'Unexpected backend failure',
+        'Внутренняя ошибка сервера',
+      ),
     },
   },
   paths: {
@@ -479,9 +494,18 @@ export const createOpenApiSpec = () => ({
             description: 'User registered successfully',
             content: jsonContent('#/components/schemas/AuthResponse'),
           },
-          400: createErrorResponse('Login or password validation failed', 'Логин должен содержать 3-15 символов: буквы, цифры или underscore'),
-          409: createErrorResponse('Login already exists', 'Пользователь с таким логином уже существует'),
-          500: createErrorResponse('Reader role bootstrap is missing or another internal error occurred', 'Роль reader не инициализирована'),
+          400: createErrorResponse(
+            'Login or password validation failed',
+            'Логин должен содержать 3-15 символов: буквы, цифры или underscore',
+          ),
+          409: createErrorResponse(
+            'Login already exists',
+            'Пользователь с таким логином уже существует',
+          ),
+          500: createErrorResponse(
+            'Reader role bootstrap is missing or another internal error occurred',
+            'Роль reader не инициализирована',
+          ),
         },
       },
     },
@@ -500,7 +524,10 @@ export const createOpenApiSpec = () => ({
             description: 'User authenticated successfully',
             content: jsonContent('#/components/schemas/AuthResponse'),
           },
-          400: createErrorResponse('Login or password validation failed', 'Пароль должен содержать 6-30 символов: буквы, цифры, #, % или underscore'),
+          400: createErrorResponse(
+            'Login or password validation failed',
+            'Пароль должен содержать 6-30 символов: буквы, цифры, #, % или underscore',
+          ),
           401: createErrorResponse('Credentials are invalid', 'Неверный логин или пароль'),
           500: {
             $ref: '#/components/responses/InternalServerError',
@@ -533,7 +560,8 @@ export const createOpenApiSpec = () => ({
       get: {
         tags: ['Posts'],
         summary: 'List posts',
-        description: 'Public endpoint with search and pagination. Posts are sorted by `publishedAt` descending.',
+        description:
+          'Public endpoint with search and pagination. Posts are sorted by `publishedAt` descending.',
         operationId: 'getPosts',
         parameters: [
           {
@@ -606,7 +634,8 @@ export const createOpenApiSpec = () => ({
       get: {
         tags: ['Posts'],
         summary: 'Get post by id',
-        description: 'Public endpoint returning post details with comments sorted by `publishedAt` ascending.',
+        description:
+          'Public endpoint returning post details with comments sorted by `publishedAt` ascending.',
         operationId: 'getPostById',
         parameters: [
           {
@@ -623,7 +652,10 @@ export const createOpenApiSpec = () => ({
             description: 'Post details',
             content: jsonContent('#/components/schemas/PostResponse'),
           },
-          400: createErrorResponse('ObjectId cannot be parsed by MongoDB', 'Некорректный идентификатор'),
+          400: createErrorResponse(
+            'ObjectId cannot be parsed by MongoDB',
+            'Некорректный идентификатор',
+          ),
           404: createErrorResponse('Post was not found', 'Пост не найден'),
           500: {
             $ref: '#/components/responses/InternalServerError',
@@ -656,7 +688,10 @@ export const createOpenApiSpec = () => ({
             description: 'Post updated',
             content: jsonContent('#/components/schemas/PostResponse'),
           },
-          400: createErrorResponse('Validation failed or identifier is invalid', 'Поле imageUrl должно быть строкой'),
+          400: createErrorResponse(
+            'Validation failed or identifier is invalid',
+            'Поле imageUrl должно быть строкой',
+          ),
           401: {
             $ref: '#/components/responses/Unauthorized',
           },
@@ -733,7 +768,10 @@ export const createOpenApiSpec = () => ({
             description: 'Comment created',
             content: jsonContent('#/components/schemas/CommentResponse'),
           },
-          400: createErrorResponse('Comment body validation failed or post id is invalid', 'Введите текст комментария'),
+          400: createErrorResponse(
+            'Comment body validation failed or post id is invalid',
+            'Введите текст комментария',
+          ),
           401: {
             $ref: '#/components/responses/Unauthorized',
           },
@@ -840,7 +878,10 @@ export const createOpenApiSpec = () => ({
             $ref: '#/components/responses/Forbidden',
           },
           404: createErrorResponse('User or role was not found', 'Роль не найдена'),
-          409: createErrorResponse('Attempt to demote the last admin', 'Нельзя удалить или разжаловать последнего администратора'),
+          409: createErrorResponse(
+            'Attempt to demote the last admin',
+            'Нельзя удалить или разжаловать последнего администратора',
+          ),
           500: {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -869,7 +910,10 @@ export const createOpenApiSpec = () => ({
           204: {
             description: 'User deleted',
           },
-          400: createErrorResponse('User identifier validation failed', 'Некорректный идентификатор пользователя'),
+          400: createErrorResponse(
+            'User identifier validation failed',
+            'Некорректный идентификатор пользователя',
+          ),
           401: {
             $ref: '#/components/responses/Unauthorized',
           },
@@ -877,7 +921,10 @@ export const createOpenApiSpec = () => ({
             $ref: '#/components/responses/Forbidden',
           },
           404: createErrorResponse('User was not found', 'Пользователь не найден'),
-          409: createErrorResponse('Attempt to remove the last admin', 'Нельзя удалить или разжаловать последнего администратора'),
+          409: createErrorResponse(
+            'Attempt to remove the last admin',
+            'Нельзя удалить или разжаловать последнего администратора',
+          ),
           500: {
             $ref: '#/components/responses/InternalServerError',
           },

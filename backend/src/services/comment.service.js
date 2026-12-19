@@ -1,7 +1,7 @@
 import { Comment, Post } from '../models/index.js';
 import { ERROR_MESSAGES, createHttpError } from '../utils/http-error.js';
 
-const toCommentResponse = comment => ({
+const toCommentResponse = (comment) => ({
   id: comment.id,
   authorId: comment.authorId._id.toString(),
   author: comment.authorId.login,
@@ -24,12 +24,15 @@ export const createPostComment = async ({ postId, authorId, content }) => {
     publishedAt: new Date(),
   });
 
-  const createdComment = await Comment.findById(comment.id).populate({ path: 'authorId', select: 'login' });
+  const createdComment = await Comment.findById(comment.id).populate({
+    path: 'authorId',
+    select: 'login',
+  });
 
   return toCommentResponse(createdComment);
 };
 
-export const deleteCommentById = async commentId => {
+export const deleteCommentById = async (commentId) => {
   const deletedComment = await Comment.findByIdAndDelete(commentId);
 
   if (!deletedComment) {
