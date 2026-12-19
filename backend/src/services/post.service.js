@@ -44,6 +44,7 @@ export const getPostsList = async ({ page, limit, search }) => {
     Post.find(query).sort({ publishedAt: -1 }).skip(skip).limit(safeLimit),
     Post.countDocuments(query),
   ]);
+
   const postIds = posts.map((post) => post._id);
   const commentsByPostId =
     postIds.length === 0
@@ -111,7 +112,7 @@ export const updatePostById = async (postId, { title, imageUrl, content }) => {
       content: content.trim(),
     },
     {
-      new: true,
+      returnDocument: 'after',
     },
   );
 
