@@ -2,7 +2,7 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const readRequired = key => {
+const readRequired = (key) => {
   const value = process.env[key];
 
   if (!value) {
@@ -10,6 +10,18 @@ const readRequired = key => {
   }
 
   return value;
+};
+
+export const readPinIndexEnv = () => {
+  const pinIndexSecret = readRequired('PIN_INDEX_SECRET');
+
+  if (Buffer.byteLength(pinIndexSecret, 'utf8') < 32) {
+    throw new Error('PIN_INDEX_SECRET must contain at least 32 bytes');
+  }
+
+  return {
+    pinIndexSecret,
+  };
 };
 
 export const readDatabaseEnv = () => ({
@@ -21,4 +33,5 @@ export const readServerEnv = () => ({
   mongoUri: readRequired('MONGO_URI'),
   clientOrigin: readRequired('CLIENT_ORIGIN'),
   jwtSecret: readRequired('JWT_SECRET'),
+  pinIndexSecret: readPinIndexEnv().pinIndexSecret,
 });
