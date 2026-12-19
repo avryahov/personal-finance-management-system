@@ -1,28 +1,21 @@
-import { loginUser, registerUser } from '../services/auth.service.js';
-import { toPublicUser } from '../services/user.service.js';
+/**
+ * Возвращает публичные данные авторизованного пользователя.
+ *
+ * @param {import('express').Request} req - Входящий HTTP-запрос.
+ * @param {import('express').Response} res - HTTP-ответ.
+ * @returns {void} Результат отправки публичных данных пользователя.
+ */
+export const getMe = (req, res) => {
+  const { id, login, email, role, preferences, createdAt } = req.user;
 
-export const register = async (req, res, next) => {
-  try {
-    const result = await registerUser(req.body);
-
-    res.status(201).json(result);
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const login = async (req, res, next) => {
-  try {
-    const result = await loginUser(req.body);
-
-    res.status(200).json(result);
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const getMe = async (req, res) => {
   res.status(200).json({
-    user: toPublicUser(req.user),
+    user: {
+      id,
+      login,
+      email,
+      role,
+      preferences,
+      createdAt,
+    },
   });
 };

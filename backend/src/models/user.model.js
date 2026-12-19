@@ -33,11 +33,23 @@ const userSchema = new Schema(
       select: false,
     },
 
+    registrationTokenHash: {
+      type: String,
+      default: undefined,
+      select: false,
+    },
+
     role: {
       type: String,
       enum: ["ADMIN", "USER"],
       default: "USER",
       required: true,
+    },
+
+    isInitialAdmin: {
+      type: Boolean,
+      default: false,
+      select: false,
     },
 
     status: {
@@ -85,6 +97,17 @@ const userSchema = new Schema(
 userSchema.index({ login: 1 }, { unique: true, name: "user_login_unique" });
 
 userSchema.index({ email: 1 }, { unique: true, name: "user_email_unique" });
+
+userSchema.index(
+  { isInitialAdmin: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      isInitialAdmin: true,
+    },
+    name: "user_initial_admin_unique",
+  },
+);
 
 userSchema.index(
   { status: 1, registrationExpiresAt: 1 },
