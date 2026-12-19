@@ -1,20 +1,28 @@
 import mongoose from 'mongoose';
+
 import User from '../models/user.model.js';
-import { findActiveSession } from '../services/session.service.js';
+
+import { findActiveSession, refreshSessionActivity } from '../services/session.service.js';
+
 import { ERROR_MESSAGES, createHttpError } from '../utils/http-error.js';
+
 import { verifyToken } from '../utils/token.js';
 
 /**
  * Проверяет JWT, серверную сессию и активность пользователя.
  *
- * @param {import('express').Request} req - Входящий HTTP-запрос.
- * @param {import('express').Response} _res - HTTP-ответ.
- * @param {import('express').NextFunction} next - Следующий обработчик.
- * @returns {Promise<void>} Результат передачи управления следующему обработчику.
+ * При успешной авторизации обновляет время последней активности
+ * и продлевает срок бездействия Session.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} _res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
  */
 export const authenticate = async (req, _res, next) => {
   try {
     const authorizationHeader = req.headers.authorization || '';
+
     const [scheme, token, ...extraParts] = authorizationHeader.trim().split(/\s+/);
 
     if (scheme !== 'Bearer' || !token || extraParts.length > 0) {
@@ -47,6 +55,12 @@ export const authenticate = async (req, _res, next) => {
     });
 
     if (!user) {
+      throw createHttpError(401, ERROR_MESSAGES.AUTH_REQUIRED);
+    }
+
+    const sessionRefreshed = await refreshSessionActivity(session.id);
+
+    if (!sessionRefreshed) {
       throw createHttpError(401, ERROR_MESSAGES.AUTH_REQUIRED);
     }
 

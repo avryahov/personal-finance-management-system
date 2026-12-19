@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import mongoose from 'mongoose';
+
 import Session from '../models/session.model.js';
 import { signToken } from '../utils/token.js';
 
@@ -179,6 +180,9 @@ export const refreshSessionActivity = async (sessionId) => {
         },
       },
     ],
+    {
+      updatePipeline: true,
+    },
   );
 
   return result.matchedCount === 1;
