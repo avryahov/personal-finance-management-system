@@ -16,12 +16,14 @@ const runReferenceSeed = async () => {
   await mongoose.disconnect();
 };
 
-runReferenceSeed().catch(async error => {
+runReferenceSeed().catch(async (error) => {
   console.error('Failed to run reference seed', error);
 
   try {
     await mongoose.disconnect();
-  } catch {}
+  } catch (disconnectError) {
+    console.error('Failed to disconnect MongoDB after reference seed error', disconnectError);
+  }
 
   process.exit(1);
 });

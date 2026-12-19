@@ -1,2 +1,13 @@
 #!/bin/sh
-cd frontend && npx lint-staged
+
+set -e
+
+ROOT_DIR="$(git rev-parse --show-toplevel)"
+
+printf '\n========== FRONTEND LINT-STAGED ==========\n'
+cd "$ROOT_DIR/frontend"
+npx lint-staged
+
+printf '\n========== BACKEND LINT-STAGED ==========\n'
+cd "$ROOT_DIR/backend"
+npx lint-staged

@@ -14,12 +14,14 @@ const run = async () => {
   await mongoose.disconnect();
 };
 
-run().catch(async error => {
+run().catch(async (error) => {
   console.error('Failed to run migrations', error);
 
   try {
     await mongoose.disconnect();
-  } catch {}
+  } catch (disconnectError) {
+    console.error('Failed to disconnect MongoDB after migration error', disconnectError);
+  }
 
   process.exit(1);
 });
