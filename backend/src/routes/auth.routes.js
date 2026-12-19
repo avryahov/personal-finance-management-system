@@ -1,7 +1,30 @@
 import { Router } from 'express';
-import { getMe } from '../controllers/auth.controller.js';
+
+import {
+  startRegistrationController,
+  setRegistrationPinController,
+  completeRegistrationController,
+  getMe,
+} from '../controllers/auth.controller.js';
+
 import { authenticate } from '../middleware/authenticate.js';
 
+import {
+  validateStartRegistration,
+  validateSetRegistrationPin,
+  validateCompleteRegistration,
+} from '../validation/auth.validation.js';
+
 export const authRouter = Router();
+
+authRouter.post('/registrations', validateStartRegistration, startRegistrationController);
+
+authRouter.put('/registrations/:id/pin', validateSetRegistrationPin, setRegistrationPinController);
+
+authRouter.post(
+  '/registrations/:id/confirm',
+  validateCompleteRegistration,
+  completeRegistrationController,
+);
 
 authRouter.get('/me', authenticate, getMe);

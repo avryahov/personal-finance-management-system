@@ -12,6 +12,16 @@ const readRequired = (key) => {
   return value;
 };
 
+const readPort = () => {
+  const port = Number(readRequired('PORT'));
+
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('PORT must be an integer between 1 and 65535');
+  }
+
+  return port;
+};
+
 export const readPinIndexEnv = () => {
   const pinIndexSecret = readRequired('PIN_INDEX_SECRET');
 
@@ -29,7 +39,7 @@ export const readDatabaseEnv = () => ({
 });
 
 export const readServerEnv = () => ({
-  port: Number(readRequired('PORT')),
+  port: readPort(),
   mongoUri: readRequired('MONGO_URI'),
   clientOrigin: readRequired('CLIENT_ORIGIN'),
   jwtSecret: readRequired('JWT_SECRET'),

@@ -11,6 +11,7 @@ const userSchema = new Schema(
       lowercase: true,
       minlength: 3,
       maxlength: 30,
+      match: /^[a-z0-9_]+$/,
     },
 
     email: {

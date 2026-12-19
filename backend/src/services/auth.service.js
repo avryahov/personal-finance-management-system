@@ -299,7 +299,7 @@ export const completeRegistration = async ({ registrationId, registrationToken, 
               },
             },
             {
-              new: true,
+              returnDocument: 'after',
               runValidators: true,
               session: mongoSession,
             },
@@ -333,4 +333,39 @@ export const completeRegistration = async ({ registrationId, registrationToken, 
   } finally {
     await mongoSession.endSession();
   }
+};
+
+/**
+ * Выполняет вход пользователя по глобально уникальному PIN.
+ *
+ * Находит пользователя по HMAC-индексу PIN, проверяет Argon2id-хеш
+ * и создаёт серверную Session с Bearer JWT.
+ *
+ * @param {{ pin: string }} params
+ * @returns {Promise<{ token: string, user: object }>}
+ */
+export const loginWithPin = async ({ pin }) => {
+  const pinIndexHash = createPinIndex(pin);
+
+  const user = await User.findOne({
+    pinIndexHash,
+    status: 'ACTIVE',
+  }).select('+pinHash');
+
+  if (!user || !user.pinHash) {
+    throw createHttpError(401, ERROR_MESSAGES.AUTH_REQUIRED);
+  }
+
+  const isPinValid = await verifyPin(user.pinHash, pin);
+
+  if (!isPinValid) {
+    throw createHttpError(401, ERROR_MESSAGES.AUTH_REQUIRED);
+  }
+
+  const sessionResult = await createSession(user._id);
+
+  return {
+    token: sessionResult.token,
+    user: toPublicUser(user),
+  };
 };
