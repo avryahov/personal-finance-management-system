@@ -535,7 +535,7 @@ export const createOpenApiSpec = () => ({
         },
       },
     },
-    '/auth/me': {
+    '/auth/session': {
       get: {
         tags: ['Auth'],
         summary: 'Get current user',

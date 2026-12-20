@@ -111,7 +111,7 @@ export const loginWithPinController = async (req, res, next) => {
 /**
  * Возвращает публичные данные авторизованного пользователя.
  */
-export const getMe = (req, res) => {
+export const getCurrentSession = (req, res) => {
   const { id, login, email, role, preferences, createdAt } = req.user;
 
   return res.status(200).json({

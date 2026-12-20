@@ -5,7 +5,7 @@ import {
   setRegistrationPinController,
   completeRegistrationController,
   loginWithPinController,
-  getMe,
+  getCurrentSession,
 } from '../controllers/auth.controller.js';
 
 import { authenticate } from '../middleware/authenticate.js';
@@ -32,4 +32,4 @@ authRouter.post(
 
 authRouter.post('/sessions', validateLoginPin, checkPinLoginRateLimit, loginWithPinController);
 
-authRouter.get('/me', authenticate, getMe);
+authRouter.get('/session', authenticate, getCurrentSession);

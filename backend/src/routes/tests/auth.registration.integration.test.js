@@ -290,7 +290,7 @@ describe('Auth registration integration', () => {
     expect(session.tokenHash).toMatch(/^[a-f0-9]{64}$/);
     expect(session.tokenHash).not.toBe(body.token);
 
-    const authResponse = await fetch(`${baseUrl}/api/v1/auth/me`, {
+    const authResponse = await fetch(`${baseUrl}/api/v1/auth/session`, {
       headers: {
         Authorization: `Bearer ${body.token}`,
       },
@@ -333,7 +333,7 @@ describe('Auth registration integration', () => {
       },
     );
 
-    const authResponse = await fetch(`${baseUrl}/api/v1/auth/me`, {
+    const authResponse = await fetch(`${baseUrl}/api/v1/auth/session`, {
       headers: {
         Authorization: `Bearer ${body.token}`,
       },
@@ -370,7 +370,7 @@ describe('Auth registration integration', () => {
 
     expect(revoked).toBe(true);
 
-    const authResponse = await fetch(`${baseUrl}/api/v1/auth/me`, {
+    const authResponse = await fetch(`${baseUrl}/api/v1/auth/session`, {
       headers: {
         Authorization: `Bearer ${body.token}`,
       },
