@@ -1,5 +1,40 @@
 
 services:
+  mongo-keyfile-init:
+    image: mongo:7
+    restart: "no"
+    user: "0:0"
+    entrypoint:
+      - /bin/sh
+      - -ec
+    command:
+      - |
+        KEY_FILE=/keyfile/mongo-keyfile
+
+        if [ ! -s "$$KEY_FILE" ]; then
+          echo "Generating MongoDB Replica Set keyfile"
+          openssl rand -base64 756 | tr -d '\n' > "$$KEY_FILE"
+        else
+          echo "Existing MongoDB Replica Set keyfile found"
+        fi
+
+        if [ ! -s "$$KEY_FILE" ]; then
+          echo "ERROR: MongoDB keyfile was not created"
+          exit 1
+        fi
+
+        MONGO_UID=$$(id -u mongodb)
+        MONGO_GID=$$(id -g mongodb)
+
+        chown "$$MONGO_UID:$$MONGO_GID" "$$KEY_FILE"
+        chmod 400 "$$KEY_FILE"
+
+        echo "MongoDB keyfile successfully initialized"
+    volumes:
+      - pfms-mongo-keyfile:/keyfile
+    networks:
+      - pfms-network
+
   mongo:
     image: mongo:7
     command:
@@ -7,20 +42,31 @@ services:
       - --replSet
       - rs0
       - --bind_ip_all
+      - --keyFile
+      - /run/mongo-keyfile/mongo-keyfile
     restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?MONGO_ROOT_USERNAME is required}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD is required}
     volumes:
-      - mongo-data:/data/db
+      - pfms-mongo-data:/data/db
+      - pfms-mongo-keyfile:/run/mongo-keyfile:ro
+    depends_on:
+      mongo-keyfile-init:
+        condition: service_completed_successfully
     healthcheck:
       test:
-        - CMD
-        - mongosh
-        - --quiet
-        - --eval
-        - "db.adminCommand({ ping: 1 }).ok"
-      interval: 5s
+        - CMD-SHELL
+        - >-
+          mongosh --quiet
+          --username "$$MONGO_INITDB_ROOT_USERNAME"
+          --password "$$MONGO_INITDB_ROOT_PASSWORD"
+          --authenticationDatabase admin
+          --eval 'db.adminCommand({ ping: 1 }).ok' | grep -q 1
+      interval: 10s
       timeout: 5s
-      retries: 20
-      start_period: 10s
+      retries: 15
+      start_period: 20s
     networks:
       - pfms-network
 
@@ -30,43 +76,53 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+    environment:
+      MONGO_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?MONGO_ROOT_USERNAME is required}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD is required}
     entrypoint:
       - /bin/sh
-      - -c
-    command: |
-      set -eu
+      - -ec
+    command:
+      - |
+        mongosh --host mongo:27017 \
+          --username "$$MONGO_ROOT_USERNAME" \
+          --password "$$MONGO_ROOT_PASSWORD" \
+          --authenticationDatabase admin \
+          --quiet --eval '
+            const status = db.adminCommand({ replSetGetStatus: 1 });
 
-      mongosh --host mongo:27017 --quiet --eval '
-        const status = db.adminCommand({ replSetGetStatus: 1 });
+            if (status.ok !== 1) {
+              if (status.code !== 94) {
+                printjson(status);
+                quit(1);
+              }
 
-        if (status.ok !== 1) {
-          if (status.code === 94) {
-            const result = rs.initiate({
-              _id: "rs0",
-              members: [
-                { _id: 0, host: "mongo:27017" }
-              ]
-            });
+              const result = rs.initiate({
+                _id: "rs0",
+                members: [
+                  { _id: 0, host: "mongo:27017" }
+                ]
+              });
 
-            if (result.ok !== 1) {
-              printjson(result);
-              quit(1);
+              if (result.ok !== 1) {
+                printjson(result);
+                quit(1);
+              }
             }
-          } else {
-            printjson(status);
-            quit(1);
-          }
-        }
-      '
+          '
 
-      until mongosh --host mongo:27017 --quiet --eval \
-        'if (db.hello().isWritablePrimary !== true) quit(1)' \
-        >/dev/null 2>&1
-      do
-        sleep 2
-      done
+        until mongosh --host mongo:27017 \
+          --username "$$MONGO_ROOT_USERNAME" \
+          --password "$$MONGO_ROOT_PASSWORD" \
+          --authenticationDatabase admin \
+          --quiet --eval \
+          'if (db.hello().isWritablePrimary !== true) quit(1)' \
+          >/dev/null 2>&1
+        do
+          sleep 2
+        done
 
-      echo "MongoDB Replica Set rs0 is ready"
+        echo "PFMS MongoDB Replica Set rs0 is ready"
     networks:
       - pfms-network
 
@@ -78,12 +134,14 @@ services:
     env_file:
       - ./backend/.env
     environment:
-      MONGO_URI: mongodb://mongo:27017/personal_finance_management_system?replicaSet=rs0
+      PORT: 3001
+      MONGO_URI: mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongo:27017/personal_finance_management_system?authSource=admin&replicaSet=rs0
+      CLIENT_ORIGIN: http://localhost:8080
     depends_on:
       mongo-init:
         condition: service_completed_successfully
-    ports:
-      - "127.0.0.1:3001:3001"
+    expose:
+      - "3001"
     healthcheck:
       test:
         - CMD
@@ -97,8 +155,63 @@ services:
     networks:
       - pfms-network
 
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    expose:
+      - "80"
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - pfms-network
+
+  reverse-proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PROXY_PORT:-8080}:80"
+    volumes:
+      - ./devops/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - pfms-network
+
 volumes:
-  mongo-data:
+  pfms-mongo-data:
+  pfms-mongo-keyfile:
 
 networks:
   pfms-network:
