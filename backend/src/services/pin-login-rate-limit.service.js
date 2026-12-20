@@ -105,8 +105,9 @@ export const recordFailedPinLogin = async (ip) => {
     try {
       const attempt = await PinLoginAttempt.findOneAndUpdate({ ipHash }, update, {
         upsert,
-        new: true,
-        lean: true,
+        returnDocument: 'after',
+        setDefaultsOnInsert: true,
+        updatePipeline: true,
       });
 
       if (attempt) {
