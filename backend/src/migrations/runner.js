@@ -60,6 +60,20 @@ const getCollections = () => {
 };
 
 const ensureMigrationInfrastructure = async (collections) => {
+  const indexes = await collections.migrations.listIndexes().toArray();
+
+  const migrationKeyIndex = indexes.find(
+    (index) => index.key?.key === 1 && Object.keys(index.key).length === 1,
+  );
+
+  if (migrationKeyIndex) {
+    if (migrationKeyIndex.unique !== true) {
+      throw new Error('Migration infrastructure index must be unique: schema_migrations.key');
+    }
+
+    return;
+  }
+
   await collections.migrations.createIndex(
     { key: 1 },
     {
