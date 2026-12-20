@@ -1,17 +1,18 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { RegistrationForm } from '../../../features/account-registration';
 import { ROUTE_PATHS } from '../../../shared/config/route-paths.js';
 
+import { registerAccount } from '../../../features/account-registration/api/index.js';
 import styles from './registration-page.module.scss';
 
 export function RegistrationPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const handleSubmit = async () => {
-    throw new Error('registration.submitError');
+  const handleSubmit = async (payload) => {
+    await registerAccount(payload);
+    navigate(ROUTE_PATHS.LOGIN, { replace: true });
   };
 
   return (
