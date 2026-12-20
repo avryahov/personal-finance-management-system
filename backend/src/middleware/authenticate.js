@@ -11,8 +11,8 @@ import { verifyToken } from '../utils/token.js';
 /**
  * Проверяет JWT, серверную сессию и активность пользователя.
  *
- * При успешной авторизации обновляет время последней активности
- * и продлевает срок бездействия Session.
+ * Не обновляет время последней активности.
+ * Проверка авторизации не должна автоматически продлевать Session.
  *
  * @param {import('express').Request} req
  * @param {import('express').Response} _res
@@ -58,17 +58,43 @@ export const authenticate = async (req, _res, next) => {
       throw createHttpError(401, ERROR_MESSAGES.AUTH_REQUIRED);
     }
 
-    const sessionRefreshed = await refreshSessionActivity(session.id);
+    req.user = user;
+    req.sessionId = session.id;
+
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
+ * Обновляет время пользовательской активности текущей Session.
+ *
+ * Middleware должен подключаться отдельно от authenticate
+ * и только к запросам, которые действительно представляют
+ * пользовательскую активность.
+ *
+ * Не подключать автоматически ко всем защищённым маршрутам.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} _res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
+export const trackSessionActivity = async (req, _res, next) => {
+  try {
+    if (!req.sessionId) {
+      throw createHttpError(401, ERROR_MESSAGES.AUTH_REQUIRED);
+    }
+
+    const sessionRefreshed = await refreshSessionActivity(req.sessionId);
 
     if (!sessionRefreshed) {
       throw createHttpError(401, ERROR_MESSAGES.AUTH_REQUIRED);
     }
 
-    req.user = user;
-    req.sessionId = session.id;
-
-    next();
+    return next();
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };

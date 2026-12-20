@@ -19,7 +19,7 @@ let server;
 let baseUrl;
 
 const startRegistration = async ({ login, email, password = 'Strong#123' }) => {
-  const response = await fetch(`${baseUrl}/api/auth/registrations`, {
+  const response = await fetch(`${baseUrl}/api/v1/auth/registrations`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -38,7 +38,7 @@ const startRegistration = async ({ login, email, password = 'Strong#123' }) => {
 };
 
 const setRegistrationPin = async ({ registrationId, registrationToken, pin }) => {
-  return fetch(`${baseUrl}/api/auth/registrations/${registrationId}/pin`, {
+  return fetch(`${baseUrl}/api/v1/auth/registrations/${registrationId}/pin`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -49,7 +49,7 @@ const setRegistrationPin = async ({ registrationId, registrationToken, pin }) =>
 };
 
 const completeRegistration = async ({ registrationId, registrationToken, pin }) => {
-  const response = await fetch(`${baseUrl}/api/auth/registrations/${registrationId}/confirm`, {
+  const response = await fetch(`${baseUrl}/api/v1/auth/registrations/${registrationId}/confirm`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -290,7 +290,7 @@ describe('Auth registration integration', () => {
     expect(session.tokenHash).toMatch(/^[a-f0-9]{64}$/);
     expect(session.tokenHash).not.toBe(body.token);
 
-    const authResponse = await fetch(`${baseUrl}/api/auth/me`, {
+    const authResponse = await fetch(`${baseUrl}/api/v1/auth/me`, {
       headers: {
         Authorization: `Bearer ${body.token}`,
       },
@@ -302,7 +302,7 @@ describe('Auth registration integration', () => {
     expect(authBody.user.login).toBe('transaction_user');
   });
 
-  it('refreshes session activity on an authenticated request', async () => {
+  it('does not refresh session activity on an authenticated request', async () => {
     const { response, body } = await registerAndConfirm({
       login: 'activity_user',
       email: 'activity@example.com',
@@ -333,7 +333,7 @@ describe('Auth registration integration', () => {
       },
     );
 
-    const authResponse = await fetch(`${baseUrl}/api/auth/me`, {
+    const authResponse = await fetch(`${baseUrl}/api/v1/auth/me`, {
       headers: {
         Authorization: `Bearer ${body.token}`,
       },
@@ -341,11 +341,11 @@ describe('Auth registration integration', () => {
 
     expect(authResponse.status).toBe(200);
 
-    const refreshedSession = await Session.findById(session._id);
+    const unchangedSession = await Session.findById(session._id);
 
-    expect(refreshedSession.lastActivityAt.getTime()).toBeGreaterThan(oldActivityAt.getTime());
+    expect(unchangedSession.lastActivityAt.getTime()).toBe(oldActivityAt.getTime());
 
-    expect(refreshedSession.expiresAt.getTime()).toBeGreaterThan(oldExpiresAt.getTime());
+    expect(unchangedSession.expiresAt.getTime()).toBe(oldExpiresAt.getTime());
   });
 
   it('rejects an authenticated request after session revocation', async () => {
@@ -370,7 +370,7 @@ describe('Auth registration integration', () => {
 
     expect(revoked).toBe(true);
 
-    const authResponse = await fetch(`${baseUrl}/api/auth/me`, {
+    const authResponse = await fetch(`${baseUrl}/api/v1/auth/me`, {
       headers: {
         Authorization: `Bearer ${body.token}`,
       },
