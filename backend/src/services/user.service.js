@@ -1,108 +1,169 @@
-import { Comment, User } from '../models/index.js';
+import mongoose from 'mongoose';
+
+import User from '../models/user.model.js';
+import Session from '../models/session.model.js';
+
 import { ERROR_MESSAGES, createHttpError } from '../utils/http-error.js';
-import { findRoleById, findRoleByKey } from './role.service.js';
 
-const userPopulate = {
-  path: 'roleId',
-  select: 'key name',
-};
+const USER_ROLES = Object.freeze(['ADMIN', 'USER']);
 
-export const toPublicUser = (user) => ({
-  id: user.id,
-  login: user.login,
-  role: user.roleId
-    ? {
-        id: user.roleId.id,
-        key: user.roleId.key,
-        name: user.roleId.name,
-      }
-    : null,
-  registeredAt: user.registeredAt,
-});
-
-export const createUser = async (data) => {
-  const user = await User.create(data);
-
-  return User.findById(user.id).populate(userPopulate);
-};
-
-export const findUserByLogin = async (login, options = {}) => {
-  const query = User.findOne({ login }).populate(userPopulate);
-
-  if (!options.includePasswordHash) {
-    query.select('-passwordHash');
+const toPublicUser = (user) => {
+  if (!user) {
+    return null;
   }
 
-  return query;
+  return {
+    id: user.id,
+    login: user.login,
+    email: user.email,
+    role: user.role,
+    status: user.status,
+    preferences: user.preferences,
+    createdAt: user.createdAt,
+  };
 };
 
-export const findUserById = async (userId) => {
-  return User.findById(userId).select('-passwordHash').populate(userPopulate);
+const ensureValidRole = (role) => {
+  if (typeof role !== 'string' || !USER_ROLES.includes(role.toUpperCase())) {
+    throw createHttpError(400, ERROR_MESSAGES.USER_ROLE_INVALID);
+  }
+
+  return role.toUpperCase();
 };
 
-export const getUsersList = async () => {
-  const users = await User.find()
-    .select('-passwordHash')
-    .populate(userPopulate)
-    .sort({ registeredAt: -1, createdAt: -1 });
-
-  return users.map(toPublicUser);
+const ensureUserExists = (user) => {
+  if (!user) {
+    throw createHttpError(404, ERROR_MESSAGES.USER_NOT_FOUND);
+  }
 };
 
-const ensureNotLastAdmin = async (user) => {
-  if (user.roleId?.key !== 'admin') {
+const ensureNotLastAdmin = async (user, mongoSession) => {
+  if (user.role !== 'ADMIN' || user.status !== 'ACTIVE') {
     return;
   }
 
-  const adminRole = await findRoleByKey('admin');
+  const activeAdminCount = await User.countDocuments({
+    role: 'ADMIN',
+    status: 'ACTIVE',
+  }).session(mongoSession);
 
-  if (!adminRole) {
-    return;
-  }
-
-  const adminCount = await User.countDocuments({ roleId: adminRole.id });
-
-  if (adminCount <= 1) {
+  if (activeAdminCount <= 1) {
     throw createHttpError(409, ERROR_MESSAGES.LAST_ADMIN_REQUIRED);
   }
 };
 
-export const updateUserRoleById = async ({ userId, roleId }) => {
-  const [user, nextRole] = await Promise.all([
-    User.findById(userId).populate(userPopulate),
-    findRoleById(roleId),
-  ]);
+export const getUsersList = async () => {
+  const users = await User.find()
+    .select('login email role status preferences createdAt')
+    .sort({
+      createdAt: -1,
+      _id: -1,
+    })
+    .lean();
 
-  if (!user) {
-    throw createHttpError(404, ERROR_MESSAGES.USER_NOT_FOUND);
+  return users.map((user) => ({
+    id: user._id.toString(),
+    login: user.login,
+    email: user.email,
+    role: user.role,
+    status: user.status,
+    preferences: user.preferences,
+    createdAt: user.createdAt,
+  }));
+};
+
+export const updateUserRoleById = async ({ userId, role }) => {
+  const normalizedRole = ensureValidRole(role);
+
+  if (!mongoose.isObjectIdOrHexString(userId)) {
+    throw createHttpError(400, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  if (!nextRole) {
-    throw createHttpError(404, ERROR_MESSAGES.ROLE_NOT_FOUND);
+  const mongoSession = await mongoose.startSession();
+
+  try {
+    let updatedUser = null;
+
+    await mongoSession.withTransaction(async () => {
+      const user = await User.findById(userId).session(mongoSession);
+
+      ensureUserExists(user);
+
+      if (user.role === normalizedRole) {
+        updatedUser = toPublicUser(user);
+        return;
+      }
+
+      if (user.role === 'ADMIN' && normalizedRole !== 'ADMIN') {
+        await ensureNotLastAdmin(user, mongoSession);
+      }
+
+      const result = await User.findOneAndUpdate(
+        {
+          _id: userId,
+          role: user.role,
+        },
+        {
+          $set: {
+            role: normalizedRole,
+          },
+        },
+        {
+          new: true,
+          runValidators: true,
+          session: mongoSession,
+        },
+      );
+
+      ensureUserExists(result);
+
+      updatedUser = toPublicUser(result);
+    });
+
+    return updatedUser;
+  } finally {
+    await mongoSession.endSession();
   }
-
-  if (user.roleId?.id === nextRole.id) {
-    return toPublicUser(user);
-  }
-
-  await ensureNotLastAdmin(user);
-
-  user.roleId = nextRole.id;
-  await user.save();
-
-  const updatedUser = await User.findById(user.id).select('-passwordHash').populate(userPopulate);
-
-  return toPublicUser(updatedUser);
 };
 
 export const deleteUserById = async (userId) => {
-  const user = await User.findById(userId).populate(userPopulate);
-
-  if (!user) {
-    throw createHttpError(404, ERROR_MESSAGES.USER_NOT_FOUND);
+  if (!mongoose.isObjectIdOrHexString(userId)) {
+    throw createHttpError(400, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  await ensureNotLastAdmin(user);
+  const mongoSession = await mongoose.startSession();
 
-  await Promise.all([Comment.deleteMany({ authorId: user.id }), User.findByIdAndDelete(user.id)]);
+  try {
+    await mongoSession.withTransaction(async () => {
+      const user = await User.findById(userId).session(mongoSession);
+
+      ensureUserExists(user);
+
+      await ensureNotLastAdmin(user, mongoSession);
+
+      await Session.deleteMany(
+        {
+          userId: user._id,
+        },
+        {
+          session: mongoSession,
+        },
+      );
+
+      const result = await User.deleteOne(
+        {
+          _id: user._id,
+        },
+        {
+          session: mongoSession,
+        },
+      );
+
+      if (result.deletedCount !== 1) {
+        throw createHttpError(404, ERROR_MESSAGES.USER_NOT_FOUND);
+      }
+    });
+  } finally {
+    await mongoSession.endSession();
+  }
 };

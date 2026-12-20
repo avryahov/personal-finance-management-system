@@ -1,0 +1,105 @@
+
+services:
+  mongo:
+    image: mongo:7
+    command:
+      - mongod
+      - --replSet
+      - rs0
+      - --bind_ip_all
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "db.adminCommand({ ping: 1 }).ok"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks:
+      - pfms-network
+
+  mongo-init:
+    image: mongo:7
+    restart: "no"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -c
+    command: |
+      set -eu
+
+      mongosh --host mongo:27017 --quiet --eval '
+        const status = db.adminCommand({ replSetGetStatus: 1 });
+
+        if (status.ok !== 1) {
+          if (status.code === 94) {
+            const result = rs.initiate({
+              _id: "rs0",
+              members: [
+                { _id: 0, host: "mongo:27017" }
+              ]
+            });
+
+            if (result.ok !== 1) {
+              printjson(result);
+              quit(1);
+            }
+          } else {
+            printjson(status);
+            quit(1);
+          }
+        }
+      '
+
+      until mongosh --host mongo:27017 --quiet --eval \
+        'if (db.hello().isWritablePrimary !== true) quit(1)' \
+        >/dev/null 2>&1
+      do
+        sleep 2
+      done
+
+      echo "MongoDB Replica Set rs0 is ready"
+    networks:
+      - pfms-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/personal_finance_management_system?replicaSet=rs0
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:3001:3001"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - pfms-network
+
+volumes:
+  mongo-data:
+
+networks:
+  pfms-network:
+    driver: bridge

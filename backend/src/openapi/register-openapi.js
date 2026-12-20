@@ -1,4 +1,5 @@
 import swaggerUi from 'swagger-ui-express';
+
 import { createOpenApiSpec } from './spec.js';
 
 export const registerOpenApi = (app) => {
@@ -12,7 +13,7 @@ export const registerOpenApi = (app) => {
     '/api/docs',
     swaggerUi.serve,
     swaggerUi.setup(openApiSpec, {
-      customSiteTitle: 'Fullstack Blog API Docs',
+      customSiteTitle: 'Personal Finance Management System API',
       explorer: true,
       swaggerOptions: {
         url: '/api/openapi.json',

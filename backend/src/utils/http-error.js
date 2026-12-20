@@ -5,22 +5,13 @@ export const ERROR_MESSAGES = {
   ROUTE_NOT_FOUND: 'Маршрут не найден',
   INTERNAL_SERVER_ERROR: 'Внутренняя ошибка сервера',
 
-  LOGIN_VALIDATION: 'Логин должен содержать 3-15 символов: буквы, цифры или underscore',
+  LOGIN_VALIDATION:
+    'Логин должен содержать от 3 до 30 символов: строчные латинские буквы, цифры или underscore',
   PASSWORD_VALIDATION: 'Пароль должен содержать 6-30 символов: буквы, цифры, #, % или underscore',
   PIN_VALIDATION: 'PIN должен содержать ровно 4 цифры',
 
-  POST_TITLE_REQUIRED: 'Укажите заголовок поста',
-  POST_CONTENT_REQUIRED: 'Укажите текст поста',
-  POST_TITLE_TOO_LONG: 'Заголовок поста слишком длинный',
-  POST_CONTENT_TOO_LONG: 'Текст поста слишком длинный',
-  POST_IMAGE_INVALID: 'Поле imageUrl должно быть строкой',
-
-  COMMENT_CONTENT_REQUIRED: 'Введите текст комментария',
-  COMMENT_CONTENT_TOO_LONG: 'Комментарий слишком длинный',
-
   USER_ID_INVALID: 'Некорректный идентификатор пользователя',
-  ROLE_ID_REQUIRED: 'Укажите roleId',
-  ROLE_ID_INVALID: 'Некорректный roleId',
+  USER_ROLE_INVALID: 'Допустимые роли: ADMIN, USER',
 
   LOGIN_ALREADY_EXISTS: 'Пользователь с таким логином уже существует',
   EMAIL_ALREADY_EXISTS: 'Пользователь с таким email уже существует',
@@ -30,13 +21,9 @@ export const ERROR_MESSAGES = {
   REGISTRATION_PIN_NOT_SET: 'PIN для регистрации ещё не установлен',
   REGISTRATION_PIN_INVALID: 'Неверный PIN подтверждения',
 
-  READER_ROLE_NOT_INITIALIZED: 'Роль reader не инициализирована',
   INVALID_LOGIN_OR_PASSWORD: 'Неверный логин или пароль',
 
-  POST_NOT_FOUND: 'Пост не найден',
-  COMMENT_NOT_FOUND: 'Комментарий не найден',
   USER_NOT_FOUND: 'Пользователь не найден',
-  ROLE_NOT_FOUND: 'Роль не найдена',
   LAST_ADMIN_REQUIRED: 'Нельзя удалить или разжаловать последнего администратора',
 
   PIN_ALREADY_ASSIGNED: 'Этот PIN уже используется. Выберите другой PIN',

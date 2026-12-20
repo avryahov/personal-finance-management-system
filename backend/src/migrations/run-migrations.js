@@ -1,27 +1,29 @@
 import mongoose from 'mongoose';
+
 import { readDatabaseEnv } from '../config/env.js';
-import { runMigrations } from './runner.js';
 
 const run = async () => {
+  mongoose.set('autoIndex', false);
+
   const env = readDatabaseEnv();
 
-  await mongoose.connect(env.mongoUri);
+  try {
+    await mongoose.connect(env.mongoUri);
 
-  const result = await runMigrations();
+    const { runMigrations } = await import('./runner.js');
 
-  console.log(JSON.stringify(result, null, 2));
+    const result = await runMigrations();
 
-  await mongoose.disconnect();
+    console.log(JSON.stringify(result, null, 2));
+  } finally {
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
+  }
 };
 
-run().catch(async (error) => {
-  console.error('Failed to run migrations', error);
+run().catch((error) => {
+  console.error('Failed to run PFMS migrations', error);
 
-  try {
-    await mongoose.disconnect();
-  } catch (disconnectError) {
-    console.error('Failed to disconnect MongoDB after migration error', disconnectError);
-  }
-
-  process.exit(1);
+  process.exitCode = 1;
 });

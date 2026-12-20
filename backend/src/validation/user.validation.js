@@ -1,8 +1,11 @@
 import mongoose from 'mongoose';
+
 import { ERROR_MESSAGES, createHttpError } from '../utils/http-error.js';
 
+const ALLOWED_ROLES = new Set(['ADMIN', 'USER']);
+
 export const validateUserIdParam = (req, _res, next) => {
-  if (!mongoose.isValidObjectId(req.params?.id)) {
+  if (!mongoose.isObjectIdOrHexString(req.params?.id)) {
     return next(createHttpError(400, ERROR_MESSAGES.USER_ID_INVALID));
   }
 
@@ -10,15 +13,13 @@ export const validateUserIdParam = (req, _res, next) => {
 };
 
 export const validateUserRoleBody = (req, _res, next) => {
-  const roleId = typeof req.body?.roleId === 'string' ? req.body.roleId.trim() : '';
+  const role = typeof req.body?.role === 'string' ? req.body.role.trim().toUpperCase() : '';
 
-  if (!roleId) {
-    return next(createHttpError(400, ERROR_MESSAGES.ROLE_ID_REQUIRED));
+  if (!ALLOWED_ROLES.has(role)) {
+    return next(createHttpError(400, ERROR_MESSAGES.USER_ROLE_INVALID));
   }
 
-  if (!mongoose.isValidObjectId(roleId)) {
-    return next(createHttpError(400, ERROR_MESSAGES.ROLE_ID_INVALID));
-  }
+  req.body.role = role;
 
   return next();
 };

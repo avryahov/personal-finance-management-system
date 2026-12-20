@@ -6,7 +6,7 @@ const jsonContent = (schemaRef) => ({
   },
 });
 
-const createErrorResponse = (description, example) => ({
+const errorResponse = (description, example) => ({
   description,
   content: {
     'application/json': {
@@ -24,55 +24,102 @@ const createErrorResponse = (description, example) => ({
   },
 });
 
+const unauthorizedResponse = {
+  $ref: '#/components/responses/Unauthorized',
+};
+
+const forbiddenResponse = {
+  $ref: '#/components/responses/Forbidden',
+};
+
+const internalServerErrorResponse = {
+  $ref: '#/components/responses/InternalServerError',
+};
+
+const bearerSecurity = [{ bearerAuth: [] }];
+
+const registrationTokenHeader = {
+  name: 'X-Registration-Token',
+  in: 'header',
+  required: true,
+  description: 'Одноразово выданный Registration Token.',
+  schema: {
+    type: 'string',
+    minLength: 43,
+    maxLength: 43,
+  },
+};
+
+const objectIdParameter = {
+  name: 'id',
+  in: 'path',
+  required: true,
+  description: 'MongoDB ObjectId.',
+  schema: {
+    type: 'string',
+    pattern: '^[a-fA-F0-9]{24}$',
+    example: '69b125be064827dc7f497820',
+  },
+};
+
 export const createOpenApiSpec = () => ({
   openapi: '3.0.3',
+
   info: {
-    title: 'Fullstack Blog Backend API',
+    title: 'Personal Finance Management System API',
     version: '1.0.0',
-    description:
-      'Документация фактического Express API для fullstack-blog-coursework-2. Source of truth: текущий backend runtime и его валидация/ACL.',
+    description: [
+      'REST API backend приложения Personal Finance Management System (PFMS).',
+      '',
+      'Документ описывает фактически реализованные маршруты текущего backend.',
+      'Финансовые доменные маршруты в этой версии ещё не представлены.',
+      '',
+      'Аутентификация выполняется по четырёхзначному PIN.',
+      'После успешного входа backend возвращает JWT, который передаётся',
+      'в последующих запросах через заголовок Authorization: Bearer.',
+      '',
+      'JWT связан с серверной MongoDB Session.',
+      'Idle timeout: 10 минут. Absolute timeout: 7 дней.',
+    ].join('\n'),
   },
+
   servers: [
     {
       url: '/api',
-      description: 'Relative API base for reverse proxy and direct backend access',
+      description: 'API base path',
     },
   ],
+
   tags: [
     {
       name: 'Health',
-      description: 'Service availability checks',
+      description: 'Проверка доступности backend.',
     },
     {
-      name: 'Auth',
-      description: 'Registration, login and current user session restore',
-    },
-    {
-      name: 'Posts',
-      description: 'Posts list, details and admin CRUD operations',
-    },
-    {
-      name: 'Comments',
-      description: 'Comment creation and moderation',
+      name: 'Authentication',
+      description: 'Регистрация, PIN-аутентификация и восстановление текущей сессии.',
     },
     {
       name: 'Users',
-      description: 'Admin-only user management',
-    },
-    {
-      name: 'Roles',
-      description: 'Admin-only roles directory',
+      description: 'Администрирование пользователей. Все маршруты требуют роль ADMIN.',
     },
   ],
+
   components: {
     securitySchemes: {
       bearerAuth: {
         type: 'http',
         scheme: 'bearer',
         bearerFormat: 'JWT',
-        description: 'JWT access token from POST /auth/login or POST /auth/register',
+        description: 'JWT, возвращаемый при завершении регистрации или успешном PIN-входе.',
       },
     },
+
+    parameters: {
+      RegistrationToken: registrationTokenHeader,
+      ObjectId: objectIdParameter,
+    },
+
     schemas: {
       ErrorResponse: {
         type: 'object',
@@ -81,13 +128,12 @@ export const createOpenApiSpec = () => ({
         properties: {
           error: {
             type: 'string',
-            description: 'Human-readable error message returned by backend middleware',
+            description: 'Текст ошибки, возвращаемый backend.',
+            example: 'Нужна авторизация',
           },
         },
-        example: {
-          error: 'Нужна авторизация',
-        },
       },
+
       HealthResponse: {
         type: 'object',
         additionalProperties: false,
@@ -95,34 +141,109 @@ export const createOpenApiSpec = () => ({
         properties: {
           status: {
             type: 'string',
+            enum: ['ok'],
             example: 'ok',
           },
         },
       },
-      Role: {
+
+      StartRegistrationRequest: {
         type: 'object',
         additionalProperties: false,
-        required: ['id', 'key', 'name'],
+        required: ['login', 'email', 'password'],
         properties: {
-          id: {
+          login: {
             type: 'string',
-            example: '69b125be064827dc7f497810',
+            minLength: 3,
+            maxLength: 30,
+            pattern: '^[a-zA-Z0-9_]{3,30}$',
+            description: 'Логин: латинские буквы, цифры и underscore.',
+            example: 'alexander',
           },
-          key: {
+          email: {
             type: 'string',
-            enum: ['admin', 'moder', 'reader', 'guest'],
-            example: 'admin',
+            format: 'email',
+            maxLength: 254,
+            example: 'user@example.com',
           },
-          name: {
+          password: {
             type: 'string',
-            example: 'Администратор',
+            minLength: 6,
+            maxLength: 30,
+            pattern: '^[\\w#%]{6,30}$',
+            description: 'Пароль регистрации. Разрешены буквы, цифры, underscore, # и %.',
+            example: 'Password_123',
           },
         },
       },
-      User: {
+
+      StartRegistrationResponse: {
         type: 'object',
         additionalProperties: false,
-        required: ['id', 'login', 'role', 'registeredAt'],
+        required: ['registration', 'registrationToken'],
+        properties: {
+          registration: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['id', 'expiresAt'],
+            properties: {
+              id: {
+                type: 'string',
+                description: 'Идентификатор незавершённой регистрации.',
+                example: '69b125be064827dc7f497820',
+              },
+              expiresAt: {
+                type: 'string',
+                format: 'date-time',
+                description: 'Срок действия регистрации.',
+                example: '2026-12-20T19:00:00.000Z',
+              },
+            },
+          },
+          registrationToken: {
+            type: 'string',
+            minLength: 43,
+            maxLength: 43,
+            description:
+              'Секретный токен регистрации. Сохраняется клиентом и передаётся через X-Registration-Token.',
+          },
+        },
+      },
+
+      PinRequest: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['pin'],
+        properties: {
+          pin: {
+            type: 'string',
+            pattern: '^\\d{4}$',
+            minLength: 4,
+            maxLength: 4,
+            description:
+              'Ровно четыре цифры. PIN передаётся строкой, чтобы сохранить ведущие нули.',
+            example: '0123',
+          },
+        },
+      },
+
+      SetRegistrationPinResponse: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['pinSet'],
+        properties: {
+          pinSet: {
+            type: 'boolean',
+            enum: [true],
+            example: true,
+          },
+        },
+      },
+
+      AuthUser: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['id', 'login', 'email', 'role', 'createdAt'],
         properties: {
           id: {
             type: 'string',
@@ -130,280 +251,98 @@ export const createOpenApiSpec = () => ({
           },
           login: {
             type: 'string',
-            example: 'admin',
+            example: 'alexander',
+          },
+          email: {
+            type: 'string',
+            format: 'email',
+            example: 'user@example.com',
           },
           role: {
-            allOf: [{ $ref: '#/components/schemas/Role' }],
-            nullable: true,
+            type: 'string',
+            enum: ['ADMIN', 'USER'],
+            example: 'ADMIN',
           },
-          registeredAt: {
+          preferences: {
+            type: 'object',
+            nullable: true,
+            additionalProperties: true,
+            description: 'Пользовательские настройки.',
+          },
+          createdAt: {
             type: 'string',
             format: 'date-time',
-            example: '2026-03-10T17:00:00.000Z',
           },
         },
       },
-      AuthCredentials: {
+
+      User: {
         type: 'object',
         additionalProperties: false,
-        required: ['login', 'password'],
+        required: ['id', 'login', 'email', 'role', 'status', 'createdAt'],
         properties: {
+          id: {
+            type: 'string',
+            example: '69b125be064827dc7f497820',
+          },
           login: {
             type: 'string',
-            pattern: '^\\w{3,15}$',
-            example: 'reader',
-            description: '3-15 symbols: letters, digits or underscore',
+            example: 'alexander',
           },
-          password: {
+          email: {
             type: 'string',
-            pattern: '^[\\w#%]{6,30}$',
-            example: 'admin123',
-            description: '6-30 symbols: letters, digits, underscore, # or %',
+            format: 'email',
+            example: 'user@example.com',
+          },
+          role: {
+            type: 'string',
+            enum: ['ADMIN', 'USER'],
+            example: 'USER',
+          },
+          status: {
+            type: 'string',
+            enum: ['PENDING_PIN', 'ACTIVE', 'DISABLED'],
+            example: 'ACTIVE',
+          },
+          preferences: {
+            type: 'object',
+            nullable: true,
+            additionalProperties: true,
+            description: 'Пользовательские настройки.',
+          },
+          createdAt: {
+            type: 'string',
+            format: 'date-time',
           },
         },
       },
-      AuthResponse: {
+
+      AuthSessionResponse: {
         type: 'object',
         additionalProperties: false,
         required: ['token', 'user'],
         properties: {
           token: {
             type: 'string',
-            example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+            description: 'JWT для Bearer-аутентификации.',
           },
           user: {
-            $ref: '#/components/schemas/User',
+            $ref: '#/components/schemas/AuthUser',
           },
         },
       },
-      AuthMeResponse: {
+
+      CurrentSessionResponse: {
         type: 'object',
         additionalProperties: false,
         required: ['user'],
         properties: {
           user: {
-            $ref: '#/components/schemas/User',
+            $ref: '#/components/schemas/AuthUser',
           },
         },
       },
-      PaginationMeta: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['page', 'limit', 'total', 'pages'],
-        properties: {
-          page: {
-            type: 'integer',
-            minimum: 1,
-            example: 1,
-          },
-          limit: {
-            type: 'integer',
-            minimum: 1,
-            example: 10,
-          },
-          total: {
-            type: 'integer',
-            minimum: 0,
-            example: 25,
-          },
-          pages: {
-            type: 'integer',
-            minimum: 0,
-            example: 3,
-          },
-        },
-      },
-      PostFilters: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['search'],
-        properties: {
-          search: {
-            type: 'string',
-            example: 'react',
-          },
-        },
-      },
-      PostListItem: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['id', 'title', 'imageUrl', 'publishedAt', 'commentsCount'],
-        properties: {
-          id: {
-            type: 'string',
-            example: '69b125be064827dc7f497830',
-          },
-          title: {
-            type: 'string',
-            example: 'Перевод блога на Express API',
-          },
-          imageUrl: {
-            type: 'string',
-            example: 'https://images.example.dev/post-cover.jpg',
-          },
-          publishedAt: {
-            type: 'string',
-            format: 'date-time',
-            example: '2026-03-10T18:30:00.000Z',
-          },
-          commentsCount: {
-            type: 'integer',
-            minimum: 0,
-            example: 2,
-          },
-        },
-      },
-      Comment: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['id', 'authorId', 'author', 'postId', 'content', 'publishedAt'],
-        properties: {
-          id: {
-            type: 'string',
-            example: '69b125be064827dc7f497840',
-          },
-          authorId: {
-            type: 'string',
-            example: '69b125be064827dc7f497820',
-          },
-          author: {
-            type: 'string',
-            nullable: true,
-            example: 'reader',
-          },
-          postId: {
-            type: 'string',
-            example: '69b125be064827dc7f497830',
-          },
-          content: {
-            type: 'string',
-            example: 'Рабочий API уже выглядит заметно чище.',
-          },
-          publishedAt: {
-            type: 'string',
-            format: 'date-time',
-            example: '2026-03-10T18:45:00.000Z',
-          },
-        },
-      },
-      PostDetail: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['id', 'title', 'imageUrl', 'content', 'publishedAt', 'comments'],
-        properties: {
-          id: {
-            type: 'string',
-            example: '69b125be064827dc7f497830',
-          },
-          title: {
-            type: 'string',
-            example: 'Перевод блога на Express API',
-          },
-          imageUrl: {
-            type: 'string',
-            example: 'https://images.example.dev/post-cover.jpg',
-          },
-          content: {
-            type: 'string',
-            example: '<p>Подробный текст поста...</p>',
-          },
-          publishedAt: {
-            type: 'string',
-            format: 'date-time',
-            example: '2026-03-10T18:30:00.000Z',
-          },
-          comments: {
-            type: 'array',
-            items: {
-              $ref: '#/components/schemas/Comment',
-            },
-          },
-        },
-      },
-      PostMutationRequest: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['title', 'content'],
-        properties: {
-          title: {
-            type: 'string',
-            maxLength: 150,
-            example: 'Новый backend endpoint',
-          },
-          imageUrl: {
-            type: 'string',
-            example: 'https://images.example.dev/new-post.jpg',
-            description: 'Optional string; backend stores empty string when omitted',
-          },
-          content: {
-            type: 'string',
-            maxLength: 20000,
-            example: '<p>Контент поста</p>',
-          },
-        },
-      },
-      CommentMutationRequest: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['content'],
-        properties: {
-          content: {
-            type: 'string',
-            maxLength: 1000,
-            example: 'Спасибо, это помогло.',
-          },
-        },
-      },
-      UpdateUserRoleRequest: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['roleId'],
-        properties: {
-          roleId: {
-            type: 'string',
-            example: '69b125be064827dc7f497810',
-          },
-        },
-      },
-      PostsListResponse: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['posts', 'pagination', 'filters'],
-        properties: {
-          posts: {
-            type: 'array',
-            items: {
-              $ref: '#/components/schemas/PostListItem',
-            },
-          },
-          pagination: {
-            $ref: '#/components/schemas/PaginationMeta',
-          },
-          filters: {
-            $ref: '#/components/schemas/PostFilters',
-          },
-        },
-      },
-      PostResponse: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['post'],
-        properties: {
-          post: {
-            $ref: '#/components/schemas/PostDetail',
-          },
-        },
-      },
-      CommentResponse: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['comment'],
-        properties: {
-          comment: {
-            $ref: '#/components/schemas/Comment',
-          },
-        },
-      },
+
       UsersResponse: {
         type: 'object',
         additionalProperties: false,
@@ -417,6 +356,20 @@ export const createOpenApiSpec = () => ({
           },
         },
       },
+
+      UpdateUserRoleRequest: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['role'],
+        properties: {
+          role: {
+            type: 'string',
+            enum: ['ADMIN', 'USER'],
+            example: 'USER',
+          },
+        },
+      },
+
       UserResponse: {
         type: 'object',
         additionalProperties: false,
@@ -427,438 +380,245 @@ export const createOpenApiSpec = () => ({
           },
         },
       },
-      RolesResponse: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['roles'],
-        properties: {
-          roles: {
-            type: 'array',
-            items: {
-              $ref: '#/components/schemas/Role',
-            },
-          },
-        },
-      },
     },
+
     responses: {
-      BadRequest: createErrorResponse(
-        'Request validation failed or identifier is invalid',
-        'Некорректный идентификатор',
-      ),
-      Unauthorized: createErrorResponse(
-        'Bearer token is missing, malformed or invalid',
-        'Нужна авторизация',
-      ),
-      Forbidden: createErrorResponse(
-        'Authenticated user role is not allowed for this operation',
-        'Недостаточно прав',
-      ),
-      NotFound: createErrorResponse('Requested entity or route was not found', 'Маршрут не найден'),
-      Conflict: createErrorResponse(
-        'Operation conflicts with current backend state',
-        'Пользователь с таким логином уже существует',
-      ),
-      InternalServerError: createErrorResponse(
-        'Unexpected backend failure',
-        'Внутренняя ошибка сервера',
-      ),
+      Unauthorized: errorResponse('Требуется аутентификация.', 'Нужна авторизация'),
+
+      Forbidden: errorResponse('Недостаточно прав для выполнения операции.', 'Недостаточно прав'),
+
+      InternalServerError: errorResponse('Внутренняя ошибка сервера.', 'Внутренняя ошибка сервера'),
     },
   },
+
   paths: {
     '/health': {
       get: {
         tags: ['Health'],
-        summary: 'Check backend health',
+        summary: 'Проверить состояние backend',
         operationId: 'getHealth',
         responses: {
           200: {
-            description: 'Backend is running',
+            description: 'Backend доступен.',
             content: jsonContent('#/components/schemas/HealthResponse'),
           },
         },
       },
     },
-    '/auth/register': {
+
+    '/v1/auth/registrations': {
       post: {
-        tags: ['Auth'],
-        summary: 'Register new reader user',
-        description: 'Creates a new user with the `reader` role and returns JWT access token.',
-        operationId: 'registerUser',
+        tags: ['Authentication'],
+        summary: 'Начать регистрацию',
+        description: [
+          'Создаёт незавершённую регистрацию пользователя.',
+          'Возвращает Registration Token только один раз.',
+          'Срок действия регистрации — 30 минут.',
+          'На этом этапе пользователь ещё не активен.',
+        ].join('\n'),
+        operationId: 'startRegistration',
         requestBody: {
           required: true,
-          content: jsonContent('#/components/schemas/AuthCredentials'),
+          content: jsonContent('#/components/schemas/StartRegistrationRequest'),
         },
         responses: {
           201: {
-            description: 'User registered successfully',
-            content: jsonContent('#/components/schemas/AuthResponse'),
+            description: 'Регистрация создана.',
+            content: jsonContent('#/components/schemas/StartRegistrationResponse'),
           },
-          400: createErrorResponse(
-            'Login or password validation failed',
-            'Логин должен содержать 3-15 символов: буквы, цифры или underscore',
-          ),
-          409: createErrorResponse(
-            'Login already exists',
+          400: errorResponse('Некорректные данные регистрации.', 'Некорректные данные регистрации'),
+          409: errorResponse(
+            'Логин или email уже используются.',
             'Пользователь с таким логином уже существует',
           ),
-          500: createErrorResponse(
-            'Reader role bootstrap is missing or another internal error occurred',
-            'Роль reader не инициализирована',
-          ),
+          500: internalServerErrorResponse,
         },
       },
     },
-    '/auth/login': {
-      post: {
-        tags: ['Auth'],
-        summary: 'Authenticate user',
-        description: 'Validates credentials and returns JWT access token with public user data.',
-        operationId: 'loginUser',
-        requestBody: {
-          required: true,
-          content: jsonContent('#/components/schemas/AuthCredentials'),
-        },
-        responses: {
-          200: {
-            description: 'User authenticated successfully',
-            content: jsonContent('#/components/schemas/AuthResponse'),
-          },
-          400: createErrorResponse(
-            'Login or password validation failed',
-            'Пароль должен содержать 6-30 символов: буквы, цифры, #, % или underscore',
-          ),
-          401: createErrorResponse('Credentials are invalid', 'Неверный логин или пароль'),
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
-        },
-      },
-    },
-    '/auth/session': {
-      get: {
-        tags: ['Auth'],
-        summary: 'Get current user',
-        description: 'Returns currently authenticated user by JWT token.',
-        operationId: 'getCurrentUser',
-        security: [{ bearerAuth: [] }],
-        responses: {
-          200: {
-            description: 'Authenticated user restored',
-            content: jsonContent('#/components/schemas/AuthMeResponse'),
-          },
-          401: {
-            $ref: '#/components/responses/Unauthorized',
-          },
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
-        },
-      },
-    },
-    '/posts': {
-      get: {
-        tags: ['Posts'],
-        summary: 'List posts',
-        description:
-          'Public endpoint with search and pagination. Posts are sorted by `publishedAt` descending.',
-        operationId: 'getPosts',
+
+    '/v1/auth/registrations/{id}/pin': {
+      put: {
+        tags: ['Authentication'],
+        summary: 'Установить PIN регистрации',
+        description: [
+          'Устанавливает четырёхзначный PIN для незавершённой регистрации.',
+          'PIN хранится в виде Argon2id-хеша.',
+          'Для поиска PIN используется HMAC-SHA256 индекс.',
+          'Один PIN может принадлежать только одному пользователю.',
+        ].join('\n'),
+        operationId: 'setRegistrationPin',
         parameters: [
           {
-            name: 'search',
-            in: 'query',
-            schema: {
-              type: 'string',
-            },
-            description: 'Case-insensitive title substring search',
+            $ref: '#/components/parameters/ObjectId',
           },
           {
-            name: 'page',
-            in: 'query',
-            schema: {
-              type: 'integer',
-              minimum: 1,
-              default: 1,
-            },
-          },
-          {
-            name: 'limit',
-            in: 'query',
-            schema: {
-              type: 'integer',
-              minimum: 1,
-              default: 10,
-            },
+            $ref: '#/components/parameters/RegistrationToken',
           },
         ],
-        responses: {
-          200: {
-            description: 'Paginated posts list',
-            content: jsonContent('#/components/schemas/PostsListResponse'),
-          },
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
-        },
-      },
-      post: {
-        tags: ['Posts'],
-        summary: 'Create post',
-        description: 'Admin-only endpoint. Requires valid JWT and `admin` role.',
-        operationId: 'createPost',
-        security: [{ bearerAuth: [] }],
-        'x-required-roles': ['admin'],
         requestBody: {
           required: true,
-          content: jsonContent('#/components/schemas/PostMutationRequest'),
+          content: jsonContent('#/components/schemas/PinRequest'),
+        },
+        responses: {
+          200: {
+            description: 'PIN установлен.',
+            content: jsonContent('#/components/schemas/SetRegistrationPinResponse'),
+          },
+          400: errorResponse('Некорректный PIN.', 'PIN должен содержать ровно 4 цифры'),
+          404: errorResponse(
+            'Регистрация не найдена или Registration Token недействителен.',
+            'Регистрация не найдена или недействительна',
+          ),
+          409: errorResponse(
+            'PIN уже установлен или используется другим пользователем.',
+            'Этот PIN уже используется. Выберите другой PIN',
+          ),
+          410: errorResponse('Срок действия регистрации истёк.', 'Срок действия регистрации истёк'),
+          500: internalServerErrorResponse,
+        },
+      },
+    },
+
+    '/v1/auth/registrations/{id}/confirm': {
+      post: {
+        tags: ['Authentication'],
+        summary: 'Подтвердить регистрацию',
+        description: [
+          'Проверяет установленный PIN, активирует пользователя и создаёт серверную Session.',
+          'Первый успешно завершивший регистрацию пользователь получает роль ADMIN.',
+          'Последующие пользователи получают роль USER.',
+          'JWT возвращается в JSON-ответе.',
+        ].join('\n'),
+        operationId: 'completeRegistration',
+        parameters: [
+          {
+            $ref: '#/components/parameters/ObjectId',
+          },
+          {
+            $ref: '#/components/parameters/RegistrationToken',
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: jsonContent('#/components/schemas/PinRequest'),
         },
         responses: {
           201: {
-            description: 'Post created',
-            content: jsonContent('#/components/schemas/PostResponse'),
+            description: 'Регистрация завершена, пользователь активирован, Session создана.',
+            content: jsonContent('#/components/schemas/AuthSessionResponse'),
           },
-          400: createErrorResponse('Post body validation failed', 'Укажите заголовок поста'),
-          401: {
-            $ref: '#/components/responses/Unauthorized',
-          },
-          403: {
-            $ref: '#/components/responses/Forbidden',
-          },
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
+          400: errorResponse('PIN подтверждения неверен.', 'Неверный PIN подтверждения'),
+          404: errorResponse(
+            'Регистрация не найдена или недействительна.',
+            'Регистрация не найдена или недействительна',
+          ),
+          409: errorResponse(
+            'Регистрация не готова к подтверждению.',
+            'PIN для регистрации ещё не установлен',
+          ),
+          410: errorResponse('Срок действия регистрации истёк.', 'Срок действия регистрации истёк'),
+          500: internalServerErrorResponse,
         },
       },
     },
-    '/posts/{id}': {
-      get: {
-        tags: ['Posts'],
-        summary: 'Get post by id',
-        description:
-          'Public endpoint returning post details with comments sorted by `publishedAt` ascending.',
-        operationId: 'getPostById',
-        parameters: [
-          {
-            name: 'id',
-            in: 'path',
-            required: true,
-            schema: {
-              type: 'string',
-            },
-          },
-        ],
-        responses: {
-          200: {
-            description: 'Post details',
-            content: jsonContent('#/components/schemas/PostResponse'),
-          },
-          400: createErrorResponse(
-            'ObjectId cannot be parsed by MongoDB',
-            'Некорректный идентификатор',
-          ),
-          404: createErrorResponse('Post was not found', 'Пост не найден'),
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
-        },
-      },
-      patch: {
-        tags: ['Posts'],
-        summary: 'Update post',
-        description: 'Admin-only endpoint. Returns updated post details with comments.',
-        operationId: 'updatePost',
-        security: [{ bearerAuth: [] }],
-        'x-required-roles': ['admin'],
-        parameters: [
-          {
-            name: 'id',
-            in: 'path',
-            required: true,
-            schema: {
-              type: 'string',
-            },
-          },
-        ],
-        requestBody: {
-          required: true,
-          content: jsonContent('#/components/schemas/PostMutationRequest'),
-        },
-        responses: {
-          200: {
-            description: 'Post updated',
-            content: jsonContent('#/components/schemas/PostResponse'),
-          },
-          400: createErrorResponse(
-            'Validation failed or identifier is invalid',
-            'Поле imageUrl должно быть строкой',
-          ),
-          401: {
-            $ref: '#/components/responses/Unauthorized',
-          },
-          403: {
-            $ref: '#/components/responses/Forbidden',
-          },
-          404: createErrorResponse('Post was not found', 'Пост не найден'),
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
-        },
-      },
-      delete: {
-        tags: ['Posts'],
-        summary: 'Delete post',
-        description: 'Admin-only endpoint. Deletes post and its related comments.',
-        operationId: 'deletePost',
-        security: [{ bearerAuth: [] }],
-        'x-required-roles': ['admin'],
-        parameters: [
-          {
-            name: 'id',
-            in: 'path',
-            required: true,
-            schema: {
-              type: 'string',
-            },
-          },
-        ],
-        responses: {
-          204: {
-            description: 'Post deleted',
-          },
-          400: createErrorResponse('Identifier is invalid', 'Некорректный идентификатор'),
-          401: {
-            $ref: '#/components/responses/Unauthorized',
-          },
-          403: {
-            $ref: '#/components/responses/Forbidden',
-          },
-          404: createErrorResponse('Post was not found', 'Пост не найден'),
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
-        },
-      },
-    },
-    '/posts/{id}/comments': {
+
+    '/v1/auth/sessions': {
       post: {
-        tags: ['Comments'],
-        summary: 'Create comment for post',
-        description:
-          'Authenticated endpoint. Access is allowed to any existing authenticated role because only `authenticate` middleware is applied.',
-        operationId: 'createPostComment',
-        security: [{ bearerAuth: [] }],
-        'x-required-roles': ['admin', 'moder', 'reader', 'guest'],
-        parameters: [
-          {
-            name: 'id',
-            in: 'path',
-            required: true,
-            schema: {
-              type: 'string',
-            },
-            description: 'Post identifier',
-          },
-        ],
+        tags: ['Authentication'],
+        summary: 'Войти по PIN',
+        description: [
+          'Находит активного пользователя по HMAC-индексу PIN.',
+          'Проверяет Argon2id-хеш PIN.',
+          'При успехе создаёт серверную Session и возвращает JWT.',
+          'При превышении лимита попыток возвращает HTTP 429 и Retry-After.',
+        ].join('\n'),
+        operationId: 'loginWithPin',
         requestBody: {
           required: true,
-          content: jsonContent('#/components/schemas/CommentMutationRequest'),
+          content: jsonContent('#/components/schemas/PinRequest'),
         },
         responses: {
-          201: {
-            description: 'Comment created',
-            content: jsonContent('#/components/schemas/CommentResponse'),
+          200: {
+            description: 'Аутентификация успешна.',
+            content: jsonContent('#/components/schemas/AuthSessionResponse'),
           },
-          400: createErrorResponse(
-            'Comment body validation failed or post id is invalid',
-            'Введите текст комментария',
-          ),
-          401: {
-            $ref: '#/components/responses/Unauthorized',
-          },
-          404: createErrorResponse('Post was not found', 'Пост не найден'),
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
-        },
-      },
-    },
-    '/comments/{id}': {
-      delete: {
-        tags: ['Comments'],
-        summary: 'Delete comment',
-        description: 'Moderation endpoint. Requires JWT and role `admin` or `moder`.',
-        operationId: 'deleteComment',
-        security: [{ bearerAuth: [] }],
-        'x-required-roles': ['admin', 'moder'],
-        parameters: [
-          {
-            name: 'id',
-            in: 'path',
-            required: true,
-            schema: {
-              type: 'string',
+          400: errorResponse('Некорректный PIN.', 'PIN должен содержать ровно 4 цифры'),
+          401: unauthorizedResponse,
+          429: {
+            description: 'Превышен лимит неудачных попыток входа.',
+            headers: {
+              'Retry-After': {
+                description: 'Количество секунд до повторной попытки.',
+                schema: {
+                  type: 'integer',
+                  minimum: 1,
+                },
+              },
             },
+            content: jsonContent('#/components/schemas/ErrorResponse'),
           },
-        ],
-        responses: {
-          204: {
-            description: 'Comment deleted',
-          },
-          400: createErrorResponse('Identifier is invalid', 'Некорректный идентификатор'),
-          401: {
-            $ref: '#/components/responses/Unauthorized',
-          },
-          403: {
-            $ref: '#/components/responses/Forbidden',
-          },
-          404: createErrorResponse('Comment was not found', 'Комментарий не найден'),
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
+          500: internalServerErrorResponse,
         },
       },
     },
+
+    '/v1/auth/session': {
+      get: {
+        tags: ['Authentication'],
+        summary: 'Получить текущую сессию',
+        description: [
+          'Проверяет Bearer JWT, серверную MongoDB Session и активность пользователя.',
+          'Этот маршрут не продлевает idle timeout.',
+          'Idle timeout — 10 минут; absolute timeout — 7 дней.',
+        ].join('\n'),
+        operationId: 'getCurrentSession',
+        security: bearerSecurity,
+        responses: {
+          200: {
+            description: 'Текущая сессия действительна.',
+            content: jsonContent('#/components/schemas/CurrentSessionResponse'),
+          },
+          401: unauthorizedResponse,
+          500: internalServerErrorResponse,
+        },
+      },
+    },
+
     '/users': {
       get: {
         tags: ['Users'],
-        summary: 'List users',
-        description: 'Admin-only endpoint returning public user records without password hash.',
+        summary: 'Получить список пользователей',
+        description: 'Доступно только пользователям с ролью ADMIN.',
         operationId: 'getUsers',
-        security: [{ bearerAuth: [] }],
-        'x-required-roles': ['admin'],
+        security: bearerSecurity,
+        'x-required-roles': ['ADMIN'],
         responses: {
           200: {
-            description: 'Users list',
+            description: 'Список пользователей.',
             content: jsonContent('#/components/schemas/UsersResponse'),
           },
-          401: {
-            $ref: '#/components/responses/Unauthorized',
-          },
-          403: {
-            $ref: '#/components/responses/Forbidden',
-          },
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
+          401: unauthorizedResponse,
+          403: forbiddenResponse,
+          500: internalServerErrorResponse,
         },
       },
     },
+
     '/users/{id}/role': {
       patch: {
         tags: ['Users'],
-        summary: 'Update user role',
-        description: 'Admin-only endpoint. Prevents demoting the last remaining admin.',
+        summary: 'Изменить роль пользователя',
+        description: [
+          'Доступно только пользователям с ролью ADMIN.',
+          'Допустимые роли: ADMIN и USER.',
+          'Нельзя понизить роль последнего активного администратора.',
+        ].join('\n'),
         operationId: 'updateUserRole',
-        security: [{ bearerAuth: [] }],
-        'x-required-roles': ['admin'],
+        security: bearerSecurity,
+        'x-required-roles': ['ADMIN'],
         parameters: [
           {
-            name: 'id',
-            in: 'path',
-            required: true,
-            schema: {
-              type: 'string',
-            },
+            $ref: '#/components/parameters/ObjectId',
           },
         ],
         requestBody: {
@@ -867,92 +627,59 @@ export const createOpenApiSpec = () => ({
         },
         responses: {
           200: {
-            description: 'User role updated',
+            description: 'Роль пользователя обновлена.',
             content: jsonContent('#/components/schemas/UserResponse'),
           },
-          400: createErrorResponse('User id or role id validation failed', 'Некорректный roleId'),
-          401: {
-            $ref: '#/components/responses/Unauthorized',
-          },
-          403: {
-            $ref: '#/components/responses/Forbidden',
-          },
-          404: createErrorResponse('User or role was not found', 'Роль не найдена'),
-          409: createErrorResponse(
-            'Attempt to demote the last admin',
+          400: errorResponse(
+            'Некорректный идентификатор или роль пользователя.',
+            'Некорректный идентификатор пользователя',
+          ),
+          401: unauthorizedResponse,
+          403: forbiddenResponse,
+          404: errorResponse('Пользователь не найден.', 'Пользователь не найден'),
+          409: errorResponse(
+            'Нельзя изменить роль последнего активного администратора.',
             'Нельзя удалить или разжаловать последнего администратора',
           ),
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
+          500: internalServerErrorResponse,
         },
       },
     },
+
     '/users/{id}': {
       delete: {
         tags: ['Users'],
-        summary: 'Delete user',
-        description: 'Admin-only endpoint. Also deletes comments authored by the target user.',
+        summary: 'Удалить пользователя',
+        description: [
+          'Доступно только пользователям с ролью ADMIN.',
+          'Удаляет пользователя и все связанные с ним серверные Sessions.',
+          'Удаление выполняется в MongoDB-транзакции.',
+          'Нельзя удалить последнего активного администратора.',
+        ].join('\n'),
         operationId: 'deleteUser',
-        security: [{ bearerAuth: [] }],
-        'x-required-roles': ['admin'],
+        security: bearerSecurity,
+        'x-required-roles': ['ADMIN'],
         parameters: [
           {
-            name: 'id',
-            in: 'path',
-            required: true,
-            schema: {
-              type: 'string',
-            },
+            $ref: '#/components/parameters/ObjectId',
           },
         ],
         responses: {
           204: {
-            description: 'User deleted',
+            description: 'Пользователь и его Sessions удалены.',
           },
-          400: createErrorResponse(
-            'User identifier validation failed',
+          400: errorResponse(
+            'Некорректный идентификатор пользователя.',
             'Некорректный идентификатор пользователя',
           ),
-          401: {
-            $ref: '#/components/responses/Unauthorized',
-          },
-          403: {
-            $ref: '#/components/responses/Forbidden',
-          },
-          404: createErrorResponse('User was not found', 'Пользователь не найден'),
-          409: createErrorResponse(
-            'Attempt to remove the last admin',
+          401: unauthorizedResponse,
+          403: forbiddenResponse,
+          404: errorResponse('Пользователь не найден.', 'Пользователь не найден'),
+          409: errorResponse(
+            'Нельзя удалить последнего активного администратора.',
             'Нельзя удалить или разжаловать последнего администратора',
           ),
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
-        },
-      },
-    },
-    '/roles': {
-      get: {
-        tags: ['Roles'],
-        summary: 'List roles',
-        description: 'Admin-only endpoint with available roles directory.',
-        operationId: 'getRoles',
-        security: [{ bearerAuth: [] }],
-        'x-required-roles': ['admin'],
-        responses: {
-          200: {
-            description: 'Roles list',
-            content: jsonContent('#/components/schemas/RolesResponse'),
-          },
-          401: {
-            $ref: '#/components/responses/Unauthorized',
-          },
-          403: {
-            $ref: '#/components/responses/Forbidden',
-          },
-          500: {
-            $ref: '#/components/responses/InternalServerError',
-          },
+          500: internalServerErrorResponse,
         },
       },
     },

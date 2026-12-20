@@ -16,7 +16,7 @@ export const updateUserRole = async (req, res, next) => {
   try {
     const user = await updateUserRoleById({
       userId: req.params.id,
-      roleId: req.body.roleId,
+      role: req.body.role,
     });
 
     res.status(200).json({

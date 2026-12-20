@@ -1,22 +1,24 @@
 import { ERROR_MESSAGES, createHttpError } from '../utils/http-error.js';
 
 /**
- * Получает нормализованный идентификатор роли пользователя.
+ * Получает роль пользователя из актуальной модели User.
  *
- * @param {object} user - Пользователь из запроса.
- * @returns {string | null} Идентификатор роли в верхнем регистре.
+ * @param {object} user
+ * @returns {string | null}
  */
 const getUserRole = (user) => {
-  const role = typeof user?.role === 'string' ? user.role : (user?.role?.key ?? user?.roleId?.key);
+  if (typeof user?.role !== 'string') {
+    return null;
+  }
 
-  return typeof role === 'string' ? role.toUpperCase() : null;
+  return user.role.toUpperCase();
 };
 
 /**
  * Проверяет наличие у пользователя одной из разрешённых ролей.
  *
- * @param {string[]} allowedRoles - Список разрешённых ролей.
- * @returns {import('express').RequestHandler} Middleware проверки доступа.
+ * @param {string[]} allowedRoles
+ * @returns {import('express').RequestHandler}
  */
 export const authorize = (allowedRoles) => {
   const normalizedAllowedRoles = Array.isArray(allowedRoles)

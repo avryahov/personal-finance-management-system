@@ -9,8 +9,6 @@
     "start": "node src/server.js",
     "migrate": "node src/migrations/run-migrations.js",
     "start:compose": "node src/migrations/run-migrations.js && node src/server.js",
-    "seed": "node src/seeds/run-seed.js",
-    "seed:reference": "node src/seeds/run-reference-seed.js",
     "check": "npm run lint && npm run format:check && npm run test:run && npm run check:syntax",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

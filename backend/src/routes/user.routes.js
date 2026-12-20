@@ -6,7 +6,7 @@ import { validateUserIdParam, validateUserRoleBody } from '../validation/user.va
 
 export const userRouter = Router();
 
-userRouter.use(authenticate, authorize(['admin']));
+userRouter.use(authenticate, authorize(['ADMIN']));
 
 userRouter.get('/', getUsers);
 userRouter.patch('/:id/role', validateUserIdParam, validateUserRoleBody, updateUserRole);
