@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { RecoveryPasswordForm } from '../../../features/pin-recovery';
-import { ROUTE_PATHS } from '../../../app/router/config/route-paths';
+import { ROUTE_PATHS } from '../../../shared/config/route-paths.js';
 
 import styles from './pin-recovery-page.module.scss';
 

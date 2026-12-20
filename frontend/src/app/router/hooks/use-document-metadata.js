@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { ROUTE_PATHS } from '../config/route-paths.js';
+import { ROUTE_PATHS } from '../../../shared/config/route-paths';
 
 const PAGE_TITLE_KEYS = {
   [ROUTE_PATHS.REGISTRATION]: 'app.pageTitles.registration',

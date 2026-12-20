@@ -1,8 +1,1 @@
-export { environment } from './environment.js';
-
-export {
-  getRegionalLocale,
-  getTimeZone,
-  setRegionalLocale,
-  setTimeZone,
-} from './formatting-preferences.js';
+export { ROUTE_PATHS } from './route-paths.js';

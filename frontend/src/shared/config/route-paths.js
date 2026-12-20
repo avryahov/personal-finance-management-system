@@ -1,4 +1,4 @@
-export const ROUTE_PATHS = {
+export const ROUTE_PATHS = Object.freeze({
   HOME: '/',
   REGISTRATION: '/registration',
   LOGIN: '/login',
@@ -13,4 +13,4 @@ export const ROUTE_PATHS = {
   HISTORY: '/history',
   TRASH: '/trash',
   SETTINGS: '/settings',
-};
+});

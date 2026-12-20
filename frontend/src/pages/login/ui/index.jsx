@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { ROUTE_PATHS } from '../../../app/router/config/route-paths';
+import { ROUTE_PATHS } from '../../../shared/config/route-paths.js';
 import { PinCodeInput } from '../../../shared/ui/pin-code-input';
 
 import styles from './login-page.module.scss';

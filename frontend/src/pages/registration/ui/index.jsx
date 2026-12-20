@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { RegistrationForm } from '../../../features/account-registration';
-import { ROUTE_PATHS } from '../../../app/router/config/route-paths';
+import { ROUTE_PATHS } from '../../../shared/config/route-paths.js';
 
 import styles from './registration-page.module.scss';
 
