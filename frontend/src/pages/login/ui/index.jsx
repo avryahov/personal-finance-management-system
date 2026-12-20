@@ -3,26 +3,34 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { ROUTE_PATHS } from '../../../shared/config/route-paths.js';
+import { useLoginWithPin } from '../../../features/session';
 import { PinCodeInput } from '../../../shared/ui/pin-code-input';
 
 import styles from './login-page.module.scss';
 
 export function LoginPage() {
   const { t } = useTranslation();
+
   const [pin, setPin] = useState('');
-  const [notice, setNotice] = useState('');
 
-  const handlePinComplete = () => {
-    setPin('');
+  const { login, isPending, error, data, reset } = useLoginWithPin();
 
-    // The authentication API contract is not approved/implemented yet.
-    // Do not simulate a successful login or validate a hard-coded PIN.
-    setNotice(t('login.apiUnavailable'));
+  const handlePinComplete = async (completedPin) => {
+    if (isPending) {
+      return;
+    }
+
+    try {
+      await login(completedPin);
+      setPin('');
+    } catch {
+      setPin('');
+    }
   };
 
   const handlePinChange = (nextPin) => {
     setPin(nextPin);
-    setNotice('');
+    reset();
   };
 
   return (
@@ -32,6 +40,7 @@ export function LoginPage() {
           <span className={styles.brandMark} aria-hidden="true">
             <i className="fa-solid fa-wallet" />
           </span>
+
           <span className={styles.brandName}>Personal Finance</span>
         </header>
 
@@ -39,6 +48,7 @@ export function LoginPage() {
           <h1 className={styles.title} id="login-title">
             {t('login.title')}
           </h1>
+
           <p className={styles.description}>{t('login.description')}</p>
 
           <div className={styles.pinArea}>
@@ -46,14 +56,27 @@ export function LoginPage() {
               value={pin}
               onChange={handlePinChange}
               onComplete={handlePinComplete}
+              disabled={isPending}
               autoFocus
               ariaLabel={t('login.pinLabel')}
             />
           </div>
 
-          {notice && (
+          {isPending && (
             <p className={styles.notice} role="status">
-              {notice}
+              {t('registration.submitting')}
+            </p>
+          )}
+
+          {error && (
+            <p className={styles.notice} role="alert">
+              {error.message}
+            </p>
+          )}
+
+          {data && (
+            <p className={styles.notice} role="status">
+              {data.user.login}
             </p>
           )}
 
