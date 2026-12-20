@@ -2,7 +2,15 @@ import {
   startRegistration,
   setRegistrationPin,
   completeRegistration,
+  loginWithPin,
 } from '../services/auth.service.js';
+
+import {
+  recordFailedPinLogin,
+  resetPinLoginRateLimit,
+} from '../services/pin-login-rate-limit.service.js';
+
+import { ERROR_MESSAGES, createHttpError } from '../utils/http-error.js';
 
 /**
  * Создаёт незавершённую регистрацию.
@@ -53,6 +61,49 @@ export const completeRegistrationController = async (req, res, next) => {
 
     return res.status(201).json(result);
   } catch (error) {
+    return next(error);
+  }
+};
+
+/**
+ * Выполняет вход по PIN.
+ *
+ * Неудачная попытка учитывается только при ожидаемой ошибке
+ * неверных учётных данных. Ошибки инфраструктуры не затрагивают счётчик.
+ */
+export const loginWithPinController = async (req, res, next) => {
+  try {
+    const result = await loginWithPin({
+      pin: req.body.pin,
+    });
+
+    await resetPinLoginRateLimit(req.ip);
+
+    return res.status(200).json(result);
+  } catch (error) {
+    const isInvalidPin = error.statusCode === 401 && error.message === ERROR_MESSAGES.AUTH_REQUIRED;
+
+    if (!isInvalidPin) {
+      return next(error);
+    }
+
+    try {
+      const { lockedUntil } = await recordFailedPinLogin(req.ip);
+
+      if (lockedUntil) {
+        const retryAfterSeconds = Math.max(
+          1,
+          Math.ceil((lockedUntil.getTime() - Date.now()) / 1000),
+        );
+
+        res.set('Retry-After', String(retryAfterSeconds));
+
+        return next(createHttpError(429, ERROR_MESSAGES.PIN_LOGIN_RATE_LIMITED));
+      }
+    } catch (rateLimitError) {
+      return next(rateLimitError);
+    }
+
     return next(error);
   }
 };

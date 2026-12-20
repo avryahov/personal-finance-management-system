@@ -4,15 +4,18 @@ import {
   startRegistrationController,
   setRegistrationPinController,
   completeRegistrationController,
+  loginWithPinController,
   getMe,
 } from '../controllers/auth.controller.js';
 
 import { authenticate } from '../middleware/authenticate.js';
+import { checkPinLoginRateLimit } from '../middleware/pin-login-rate-limit.js';
 
 import {
   validateStartRegistration,
   validateSetRegistrationPin,
   validateCompleteRegistration,
+  validateLoginPin,
 } from '../validation/auth.validation.js';
 
 export const authRouter = Router();
@@ -26,5 +29,7 @@ authRouter.post(
   validateCompleteRegistration,
   completeRegistrationController,
 );
+
+authRouter.post('/sessions', validateLoginPin, checkPinLoginRateLimit, loginWithPinController);
 
 authRouter.get('/me', authenticate, getMe);

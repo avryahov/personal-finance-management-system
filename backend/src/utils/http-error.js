@@ -40,6 +40,7 @@ export const ERROR_MESSAGES = {
   LAST_ADMIN_REQUIRED: 'Нельзя удалить или разжаловать последнего администратора',
 
   PIN_ALREADY_ASSIGNED: 'Этот PIN уже используется. Выберите другой PIN',
+  PIN_LOGIN_RATE_LIMITED: 'Слишком много неудачных попыток. Повторите вход позже',
 };
 
 /**

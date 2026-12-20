@@ -60,11 +60,8 @@ export const validateStartRegistration = (req, _res, next) => {
 };
 
 /**
- * Проверяет тело запроса установки PIN.
+ * Проверяет PIN для установки, подтверждения регистрации и входа.
  */
 export const validateSetRegistrationPin = validatePinBody;
-
-/**
- * Проверяет тело запроса подтверждения регистрации.
- */
 export const validateCompleteRegistration = validatePinBody;
+export const validateLoginPin = validatePinBody;
