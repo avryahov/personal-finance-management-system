@@ -1,0 +1,112 @@
+{
+  "app": {
+    "name": "Личный финансовый учёт",
+    "pageTitles": {
+      "registration": "Регистрация",
+      "login": "Вход",
+      "pinRecovery": "Восстановление PIN"
+    }
+  },
+  "actions": {
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "edit": "Редактировать",
+    "delete": "Удалить",
+    "confirm": "Подтвердить",
+    "back": "Назад",
+    "continue": "Продолжить",
+    "register": "Регистрация",
+    "submit": "Отправить"
+  },
+  "language": {
+    "ru": "Русский",
+    "en": "Английский"
+  },
+  "passwordInput": {
+    "fieldLabel": "Пароль",
+    "showPassword": "Показать пароль",
+    "hidePassword": "Скрыть пароль"
+  },
+  "registration": {
+    "title": "Создание аккаунта",
+    "description": "Заполните данные для регистрации.",
+    "step": "Этап {{current}} из {{total}}",
+    "fields": {
+      "login": "Логин",
+      "email": "Электронная почта",
+      "password": "Пароль",
+      "confirmPassword": "Повторите пароль"
+    },
+    "placeholders": {
+      "login": "Введите логин",
+      "email": "name@example.com",
+      "password": "Введите пароль",
+      "confirmPassword": "Повторите пароль"
+    },
+    "validation": {
+      "loginRequired": "Введите логин.",
+      "loginFormat": "Проверьте формат логина.",
+      "emailRequired": "Введите адрес электронной почты.",
+      "emailFormat": "Введите корректный адрес электронной почты.",
+      "passwordRequired": "Введите пароль.",
+      "passwordFormat": "Пароль должен содержать не менее 8 символов, включая букву и цифру.",
+      "confirmPasswordRequired": "Повторите пароль.",
+      "passwordMismatch": "Пароли не совпадают.",
+      "pinMismatch": "Введённый PIN не совпадает. Повторите попытку."
+    },
+    "submitError": "Не удалось отправить данные. Попробуйте ещё раз.",
+    "submitting": "Отправка...",
+    "alreadyHaveAccount": "Уже есть аккаунт?",
+    "loginLink": "Войти",
+    "stepLabel": "Этап {{current}} из {{total}}",
+    "pinHint": "Используйте четыре цифры.",
+    "confirmPinHint": "Повторите PIN-код, созданный на предыдущем этапе.",
+    "steps": {
+      "accountDetails": {
+        "title": "Создание аккаунта",
+        "description": "Заполните данные для регистрации."
+      },
+      "createPin": {
+        "title": "Создание PIN",
+        "description": "Придумайте четырёхзначный PIN-код для входа в аккаунт."
+      },
+      "confirmPin": {
+        "title": "Подтверждение PIN",
+        "description": "Повторите PIN-код, который вы создали ранее."
+      }
+    }
+  },
+  "interfacePreferences": {
+    "title": "Настройки интерфейса",
+    "theme": "Тема",
+    "lightTheme": "Светлая",
+    "darkTheme": "Тёмная",
+    "language": "Язык",
+    "switchTo": {
+      "light": "Включить светлую тему",
+      "dark": "Включить тёмную тему"
+    }
+  },
+  "login": {
+    "title": "Добро пожаловать",
+    "description": "Введите PIN-код для входа.",
+    "pinLabel": "PIN-код",
+    "navigationLabel": "Действия входа",
+    "forgotPin": "Забыли PIN?",
+    "createAccount": "Создать аккаунт",
+    "apiUnavailable": "Серверная проверка PIN пока не подключена. Вход станет доступен после интеграции Backend.",
+    "recoveryUnavailable": "Восстановление PIN будет доступно после реализации соответствующего сценария."
+  },
+  "pinRecovery": {
+    "title": "Восстановление PIN-кода",
+    "description": "Введите пароль от аккаунта, чтобы продолжить восстановление PIN-кода.",
+    "passwordLabel": "Пароль от аккаунта",
+    "passwordPlaceholder": "Введите пароль",
+    "continue": "Продолжить",
+    "backToLogin": "Вернуться ко входу",
+    "validation": {
+      "passwordRequired": "Введите пароль от аккаунта."
+    },
+    "apiUnavailable": "Проверка пароля станет доступна после интеграции Backend."
+  }
+}

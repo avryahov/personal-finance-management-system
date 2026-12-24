@@ -1,0 +1,25 @@
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+
+  label {
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+
+.error {
+  color: var(--danger, #c94b4b);
+  font-size: 12px;
+  line-height: 1.4;
+}

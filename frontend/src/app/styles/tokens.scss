@@ -1,0 +1,134 @@
+// Authentication and application design tokens.
+// Canonical tokens are based on the original pin.html prototype.
+
+:root {
+  color-scheme: light;
+
+  // Typography
+  --font-family-base: 'Inter', 'Segoe UI', Arial, sans-serif;
+
+  // Application background
+  --app-background: #f3f5f8;
+
+  // Surfaces
+  --surface-primary: #ffffff;
+  --surface-secondary: #f7f9fc;
+  --surface-tertiary: #eef2f7;
+  --surface-hover: #f0f5fb;
+
+  // Text
+  --text-primary: #202938;
+  --text-secondary: #687588;
+  --text-muted: #929dad;
+
+  // Borders
+  --border-primary: #dce3ec;
+  --border-secondary: #e9edf3;
+
+  // Accent
+  --accent-primary: #3478c8;
+  --accent-hover: #2866af;
+  --accent-soft: #e8f1fc;
+
+  // Status
+  --success: #24966a;
+  --success-soft: #e7f5ee;
+  --danger: #d34f55;
+  --danger-soft: #fcedee;
+  --warning: #d59b38;
+  --warning-soft: #fff5df;
+  --neutral: #778397;
+
+  // Shadows
+  --shadow-card: 0 12px 40px rgba(30, 45, 65, 0.07), 0 2px 6px rgba(30, 45, 65, 0.03);
+
+  // Radius
+  --radius-small: 5px;
+  --radius-input: 6px;
+  --radius-medium: 8px;
+  --radius-card: 10px;
+  --radius-large: 14px;
+
+  // Motion
+  --transition: 0.18s ease;
+
+  // Existing application layout tokens
+  --sidebar-width: 260px;
+
+  // Existing spacing tokens
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 24px;
+  --spacing-6: 32px;
+
+  // Backward-compatible aliases for existing components
+  --color-background: var(--app-background);
+  --color-surface: var(--surface-primary);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border: var(--border-primary);
+  --color-accent: var(--accent-primary);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+
+  // Shared input control tokens
+  --input-height: 42px;
+  --input-padding-x: 12px;
+  --input-adornment-width: 42px;
+  --input-border-width: 1px;
+  --input-font-size: 14px;
+  --input-line-height: 20px;
+  --input-transition: 0.2s ease;
+  --input-disabled-opacity: 0.6;
+  --input-focus-ring-size: 3px;
+
+  --input-border-color: var(--color-border, #dce3ec);
+  --input-radius: var(--radius-medium, 8px);
+  --input-background: var(--color-surface, #ffffff);
+  --input-text-color: var(--color-text-primary, #202938);
+  --input-placeholder-color: var(--color-text-secondary, #8b95a5);
+  --input-accent-color: var(--color-accent, #3478c8);
+  --input-accent-soft: var(--color-accent-soft, #e8f1fc);
+  --input-danger-color: var(--color-danger, #d34f55);
+  --input-danger-soft: var(--color-danger-soft, #fcedee);
+  --input-success-color: var(--color-success, #24966a);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --app-background: #171b23;
+
+  --surface-primary: #202631;
+  --surface-secondary: #252d39;
+  --surface-tertiary: #2d3745;
+  --surface-hover: #303d4f;
+
+  --text-primary: #e9edf4;
+  --text-secondary: #a7b2c2;
+  --text-muted: #7e899a;
+
+  --border-primary: #394454;
+  --border-secondary: #303a49;
+
+  --accent-primary: #6ba6ed;
+  --accent-hover: #83b6f1;
+  --accent-soft: #293d57;
+
+  --success: #55c493;
+  --success-soft: #263f38;
+
+  --danger: #e4777c;
+  --danger-soft: #493138;
+
+  --warning: #d59b38;
+  --warning-soft: #493d29;
+
+  --neutral: #a7b2c2;
+
+  --shadow-card: 0 12px 40px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12);
+}

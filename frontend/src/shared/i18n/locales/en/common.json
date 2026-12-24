@@ -1,0 +1,112 @@
+{
+  "app": {
+    "name": "Personal Finance Management",
+    "pageTitles": {
+      "registration": "Registration",
+      "login": "Sign in",
+      "pinRecovery": "PIN recovery"
+    }
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "back": "Back",
+    "continue": "Continue",
+    "register": "Register",
+    "submit": "Submit"
+  },
+  "language": {
+    "ru": "Russian",
+    "en": "English"
+  },
+  "passwordInput": {
+    "fieldLabel": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "registration": {
+    "title": "Create account",
+    "description": "Enter your registration details.",
+    "step": "Step {{current}} of {{total}}",
+    "fields": {
+      "login": "Login",
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm password"
+    },
+    "placeholders": {
+      "login": "Enter login",
+      "email": "name@example.com",
+      "password": "Enter password",
+      "confirmPassword": "Repeat password"
+    },
+    "validation": {
+      "loginRequired": "Enter your login.",
+      "loginFormat": "Check the login format.",
+      "emailRequired": "Enter your email address.",
+      "emailFormat": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordFormat": "Password must contain at least 8 characters, including a letter and a digit.",
+      "confirmPasswordRequired": "Repeat your password.",
+      "passwordMismatch": "Passwords do not match.",
+      "pinMismatch": "The PIN does not match. Please try again."
+    },
+    "submitError": "Failed to submit the data. Please try again.",
+    "submitting": "Submitting...",
+    "alreadyHaveAccount": "Already have an account?",
+    "loginLink": "Sign in",
+    "stepLabel": "Step {{current}} of {{total}}",
+    "pinHint": "Use four digits.",
+    "confirmPinHint": "Repeat the PIN you created in the previous step.",
+    "steps": {
+      "accountDetails": {
+        "title": "Create account",
+        "description": "Enter your registration details."
+      },
+      "createPin": {
+        "title": "Create PIN",
+        "description": "Choose a four-digit PIN for account access."
+      },
+      "confirmPin": {
+        "title": "Confirm PIN",
+        "description": "Repeat the PIN you created in the previous step."
+      }
+    }
+  },
+  "interfacePreferences": {
+    "title": "Interface preferences",
+    "theme": "Theme",
+    "lightTheme": "Light",
+    "darkTheme": "Dark",
+    "language": "Language",
+    "switchTo": {
+      "light": "Switch to light theme",
+      "dark": "Switch to dark theme"
+    }
+  },
+  "login": {
+    "title": "Welcome back",
+    "description": "Enter your PIN to sign in.",
+    "pinLabel": "PIN code",
+    "navigationLabel": "Sign-in actions",
+    "forgotPin": "Forgot PIN?",
+    "createAccount": "Create account",
+    "apiUnavailable": "PIN verification is not connected yet. Sign-in will be available after Backend integration.",
+    "recoveryUnavailable": "PIN recovery will be available after that flow is implemented."
+  },
+  "pinRecovery": {
+    "title": "PIN recovery",
+    "description": "Enter your account password to continue recovering your PIN.",
+    "passwordLabel": "Account password",
+    "passwordPlaceholder": "Enter your password",
+    "continue": "Continue",
+    "backToLogin": "Back to sign in",
+    "validation": {
+      "passwordRequired": "Enter your account password."
+    },
+    "apiUnavailable": "Password verification will be available after Backend integration."
+  }
+}

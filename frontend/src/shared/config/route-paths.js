@@ -1,0 +1,16 @@
+export const ROUTE_PATHS = Object.freeze({
+  HOME: '/',
+  REGISTRATION: '/registration',
+  LOGIN: '/login',
+  PIN_RECOVERY: '/pin-recovery',
+  ACCOUNTS: '/accounts',
+  ACCOUNT: '/accounts/:accountId',
+  TRANSACTION_DETAILS: '/transactions/:transactionId',
+  TRANSACTION_EDIT: '/transactions/:transactionId/edit',
+  SCHEDULED_TRANSACTIONS: '/scheduled-transactions',
+  CATEGORIES: '/categories',
+  COUNTERPARTIES: '/counterparties',
+  HISTORY: '/history',
+  TRASH: '/trash',
+  SETTINGS: '/settings',
+});

@@ -1,0 +1,131 @@
+.controls {
+  position: fixed;
+  z-index: 1000;
+  top: 16px;
+  right: 16px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 6px;
+
+  background: var(--surface-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+
+  color: var(--text-primary);
+}
+
+.themeSwitch {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  box-sizing: border-box;
+  width: 80px;
+  height: 36px;
+  padding: 2px;
+
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: 999px;
+
+  cursor: pointer;
+}
+
+.themeThumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+
+  box-sizing: border-box;
+  width: 36px;
+  height: 30px;
+
+  background: var(--accent-primary);
+  border: 1px solid var(--accent-primary);
+  border-radius: 999px;
+  box-shadow: var(--shadow-card);
+
+  transition: transform var(--transition);
+}
+
+.themeSwitchDark .themeThumb {
+  transform: translateX(40px);
+}
+
+.themeIcon {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+  width: 36px;
+  height: 30px;
+
+  color: var(--text-secondary);
+  font-size: 15px;
+
+  transition: color var(--transition);
+}
+
+.themeIconActive {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .themeIconActive {
+  color: #171b23;
+}
+
+.languageButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+  width: 40px;
+  min-width: 40px;
+  height: 36px;
+  padding: 0 9px;
+
+  color: var(--text-primary);
+  background: var(--surface-secondary);
+
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-medium);
+
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+
+  cursor: pointer;
+
+  transition:
+    background-color var(--transition),
+    border-color var(--transition);
+}
+
+.languageButton:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent-primary);
+}
+
+.themeSwitch:focus-visible,
+.languageButton:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .controls {
+    top: 8px;
+    right: 8px;
+  }
+}
